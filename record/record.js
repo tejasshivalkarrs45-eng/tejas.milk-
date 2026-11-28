@@ -1,6 +1,5 @@
 
-const API_URL = "https://shivalkar-dairy-backend.onrender.com/api/customer";
-
+const API_URL = "https://shivalkar-dairy-backend.onrender.com";
 let customerData = [];
 
 // ELEMENTS
@@ -26,7 +25,17 @@ function openCustomerModal(customer = null) {
 
     document.getElementById("customerRate").value =
         customer?.rate ?? "";
+// REGULAR MILK DETAILS
+document.getElementById("customerMorningMilk").value =
+    customer?.morningMilk ?? 0;
 
+document.getElementById("customerEveningMilk").value =
+    customer?.eveningMilk ?? 0;
+
+document.getElementById("customerMilkStartDate").value =
+    customer?.milkStartDate
+        ? new Date(customer.milkStartDate).toISOString().split("T")[0]
+        : "";
     document.getElementById("customerModalTitle").textContent =
         customer ? "Edit Customer" : "Add New Customer";
 
@@ -62,13 +71,14 @@ async function loadCustomers() {
         `<tr><td colspan="4">Loading Customers...</td></tr>`;
 
     try {
-        const response = await fetch(API_URL, {
+        const response = await fetch(`${API_URL}/api/customer`, {
             method: "GET",
             credentials: "include"
         });
 
         const result = await response.json();
-
+         console.log("CUSTOMER API STATUS:", response.status);
+console.log("CUSTOMER API RESULT:", result);
         if (!response.ok || result.success === false) {
             throw new Error(result.message || "Customer Load Failed");
         }
@@ -80,6 +90,7 @@ async function loadCustomers() {
                 : [];
 
         showCustomers(customerData);
+        showDailyRecordCustomers(customerData);
         updateSummary();
 
     } catch (error) {
@@ -89,7 +100,180 @@ async function loadCustomers() {
             `<tr><td colspan="4">Customer Load नहीं हुए। Login और Server जाँचें।</td></tr>`;
     }
 }
+// DAILY RECORD CUSTOMER LIST
+function showDailyRecordCustomers(data = customerData) {
+    const list = document.getElementById("dailyRecordCustomerList");
 
+    if (!list) return;
+
+    if (!data.length) {
+        list.innerHTML = "<p>No Customers Found</p>";
+        return;
+    }
+
+    list.innerHTML = data.map((customer, index) => `
+        <div class="daily-customer-card"
+             data-customer-id="${customer._id}">
+            <span>${index + 1}.</span>
+            <strong>${customer.name}</strong>
+            <span>👑 View Record</span>
+        </div>
+    `).join("");
+}
+
+// DAILY RECORD SEARCH
+document.getElementById("dailyRecordSearch")
+    ?.addEventListener("input", function () {
+        const searchText = this.value.toLowerCase().trim();
+
+        const filteredCustomers = customerData.filter(customer =>
+            (customer.name || "").toLowerCase().includes(searchText)
+        );
+
+        showDailyRecordCustomers(filteredCustomers);
+    });
+   // DAILY RECORD POPUP
+let selectedDailyCustomer = null;
+
+// OPEN POPUP ON CUSTOMER CLICK
+document.getElementById("dailyRecordCustomerList")
+    .addEventListener("click", function (event) {
+
+        const card = event.target.closest(".daily-customer-card");
+
+        if (!card) return;
+
+        const customer = customerData.find(
+            c => c._id === card.dataset.customerId
+        );
+
+        if (!customer) return;
+
+        selectedDailyCustomer = customer;
+
+        document.getElementById("dailyCustomerName").textContent =
+            customer.name || "Customer Name";
+
+        document.getElementById("dailyCustomerId").textContent =
+            "Customer ID: " + (customer.customerId || "-");
+
+        // TODAY'S DATE
+        const today = new Date();
+        const localDate = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0")
+        ].join("-");
+
+        document.getElementById("dailyRecordDate").value = localDate;
+
+        document.getElementById("dailyRecordModal").hidden = false;
+    });
+
+// CLOSE POPUP
+document.getElementById("closeDailyRecordModal")
+    .addEventListener("click", function () {
+        document.getElementById("dailyRecordModal").hidden = true;
+    });
+
+// CLOSE ON BACKGROUND CLICK
+document.getElementById("dailyRecordModal")
+    .addEventListener("click", function (event) {
+        if (event.target === this) {
+            this.hidden = true;
+        }
+    }); 
+    // LOAD DAILY CUSTOMER RECORDS
+async function loadDailyCustomerRecords() {
+    if (!selectedDailyCustomer) return;
+
+    const date = document.getElementById("dailyRecordDate").value;
+
+    const morningBox = document.getElementById("dailyMorningDetails");
+    const eveningBox = document.getElementById("dailyEveningDetails");
+
+    morningBox.innerHTML = "Loading...";
+    eveningBox.innerHTML = "Loading...";
+
+    try {
+        const response = await fetch(`${API_URL}/api/record`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Records Load नहीं हुए। Login जाँचें।");
+        }
+
+        const result = await response.json();
+
+        const records = Array.isArray(result)
+            ? result
+            : Array.isArray(result.data)
+                ? result.data
+                : [];
+
+        const customerRecords = records.filter(record =>
+            String(record.customerMongoId) === String(selectedDailyCustomer._id) &&
+            String(record.date || "").slice(0, 10) === date
+        );
+
+        let morning = 0;
+        let evening = 0;
+        let totalAmount = 0;
+        let morningAmount = 0;
+        let eveningAmount = 0;
+
+        customerRecords.forEach(record => {
+            const rate = Number(record.rate) || 0;
+            const m = Number(record.morningMilk) || 0;
+            const e = Number(record.eveningMilk) || 0;
+
+            morning += m;
+            evening += e;
+
+            morningAmount += m * rate;
+            eveningAmount += e * rate;
+
+            totalAmount += Number(record.totalAmount) ||
+                ((m + e) * rate);
+        });
+
+        morningBox.innerHTML = `
+            <p>Regular Milk: <strong>${morning.toFixed(2)} L</strong></p>
+            <p>Amount: <strong>₹${morningAmount.toFixed(2)}</strong></p>
+        `;
+
+        eveningBox.innerHTML = `
+            <p>Regular Milk: <strong>${evening.toFixed(2)} L</strong></p>
+            <p>Amount: <strong>₹${eveningAmount.toFixed(2)}</strong></p>
+        `;
+
+        document.getElementById("dailyTotalMilk").textContent =
+            (morning + evening).toFixed(2) + " L";
+
+        document.getElementById("dailyTotalAmount").textContent =
+            "₹" + totalAmount.toFixed(2);
+
+    } catch (error) {
+        console.error("DAILY RECORD ERROR:", error);
+
+        morningBox.textContent = "Record Load नहीं हुआ।";
+        eveningBox.textContent = "Record Load नहीं हुआ।";
+    }
+}
+
+// LOAD RECORD WHEN CUSTOMER POPUP OPENS
+document.getElementById("dailyRecordCustomerList")
+    .addEventListener("click", function (event) {
+        if (event.target.closest(".daily-customer-card")) {
+            loadDailyCustomerRecords();
+        }
+    });
+
+// CHANGE DATE
+document.getElementById("dailyRecordDate")
+    .addEventListener("change", loadDailyCustomerRecords);
 // SHOW CUSTOMERS
 function showCustomers(data) {
     tableData.innerHTML = "";
@@ -103,6 +287,10 @@ function showCustomers(data) {
         return;
     }
 
+
+
+
+
     data.forEach((customer, index) => {
         const row = document.createElement("tr");
 
@@ -113,9 +301,9 @@ function showCustomers(data) {
         nameCell.textContent = customer.name || "";
 
         const dateCell = document.createElement("td");
-        dateCell.textContent = customer.createdAt
-            ? new Date(customer.createdAt).toLocaleDateString("en-IN")
-            : "-";
+       dateCell.textContent = customer.updatedAt
+    ? new Date(customer.updatedAt).toLocaleDateString("en-IN")
+    : "-";
 
         const actionCell = document.createElement("td");
 
@@ -195,13 +383,24 @@ customerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const id = document.getElementById("customerRecordId").value;
+const customer = {
+    name: document.getElementById("customerName").value.trim(),
+    mobile: document.getElementById("customerMobile").value.trim(),
+    address: document.getElementById("customerAddress").value.trim(),
+    rate: Number(document.getElementById("customerRate").value),
 
-    const customer = {
-        name: document.getElementById("customerName").value.trim(),
-        mobile: document.getElementById("customerMobile").value.trim(),
-        address: document.getElementById("customerAddress").value.trim(),
-        rate: Number(document.getElementById("customerRate").value)
-    };
+    // REGULAR MILK DETAILS
+    morningMilk: Number(
+        document.getElementById("customerMorningMilk").value
+    ) || 0,
+
+    eveningMilk: Number(
+        document.getElementById("customerEveningMilk").value
+    ) || 0,
+
+    milkStartDate:
+        document.getElementById("customerMilkStartDate").value || null
+};
 
     if (!customer.name || !Number.isFinite(customer.rate) || customer.rate < 0) {
         alert("कृपया Customer Name और सही Milk Rate भरें।");
@@ -213,8 +412,9 @@ customerForm.addEventListener("submit", async function(event) {
 
     try {
         const response = await fetch(
-            id ? `${API_URL}/${encodeURIComponent(id)}` : API_URL,
-            {
+id
+    ? `${API_URL}/api/customer/${encodeURIComponent(id)}`
+    : `${API_URL}/api/customer`,            {
                 method: id ? "PUT" : "POST",
                 credentials: "include",
                 headers: {
@@ -225,7 +425,8 @@ customerForm.addEventListener("submit", async function(event) {
         );
 
         const result = await response.json();
-
+        console.log("CUSTOMER DATA FROM SERVER:", result);
+              
         if (!response.ok || result.success === false) {
             throw new Error(result.message || "Save Failed");
         }

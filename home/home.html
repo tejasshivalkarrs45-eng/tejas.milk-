@@ -7,7 +7,8 @@
 
     <title>SHIVALKAR NATURAL DAIRY FARM</title>
     <meta name="description" content="Shivalkar Natural Dairy Farm - Freshness, Quality and Trust.">
-
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b1f16">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -396,6 +397,18 @@
         </div>
     </footer>
     
-
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/service-worker.js")
+                .then(() => {
+                    console.log("Shivalkar Dairy App Ready!");
+                })
+                .catch((error) => {
+                    console.error("Service Worker Error:", error);
+                });
+        });
+    }
+</script>
 </body>
 </html>

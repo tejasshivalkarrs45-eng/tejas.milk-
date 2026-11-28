@@ -105,12 +105,12 @@ app.post("/api/dashboard-login", (req, res) => {
         Date.now() + SESSION_DURATION
     );
 
-    const secureCookie =
-        process.env.NODE_ENV === "production" ? "; Secure" : "";
+const isProduction = process.env.NODE_ENV === "production";
 
-    res.setHeader(
-        "Set-Cookie",
-`dashboard_token=${token}; HttpOnly; Path=/; SameSite=None; Secure; Max-Age=43200`    );
+res.setHeader(
+    "Set-Cookie",
+    `dashboard_token=${token}; HttpOnly; Path=/; SameSite=${isProduction ? "None" : "Lax"}${isProduction ? "; Secure" : ""}; Max-Age=43200`
+);
 
     res.json({
         success: true,
@@ -185,6 +185,23 @@ const customerSchema = new mongoose.Schema({
         required: true,
         min: 0
     },
+
+    // REGULAR MILK SETTINGS
+    morningMilk: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    eveningMilk: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    milkStartDate: {
+        type: Date,
+        default: null
+    },
+
     status: {
         type: String,
         default: "Active"
@@ -192,6 +209,7 @@ const customerSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
+
 // GENERATE CUSTOMER ID
 
 async function generateCustomerId() {
@@ -212,13 +230,21 @@ async function generateCustomerId() {
 }
 
 
-// ADD NEW CUSTOMER API
+ // ADD NEW CUSTOMER API
 
 app.post("/api/customer", requireDashboard, async (req, res) => {
     try {
-        const { name, mobile, address, rate } = req.body;
+        const {
+            name,
+            mobile,
+            address,
+            rate,
+            morningMilk,
+            eveningMilk,
+            milkStartDate
+        } = req.body;
 
-        if (!name || rate === undefined || rate === null || rate === "") {
+        if (!name?.trim() || rate === undefined || rate === null || rate === "") {
             return res.status(400).json({
                 success: false,
                 message: "Customer Name और Rate जरूरी हैं।"
@@ -226,12 +252,41 @@ app.post("/api/customer", requireDashboard, async (req, res) => {
         }
 
         const customerRate = Number(rate);
+        const morning = Number(morningMilk ?? 0);
+        const evening = Number(eveningMilk ?? 0);
 
         if (!Number.isFinite(customerRate) || customerRate < 0) {
             return res.status(400).json({
                 success: false,
                 message: "सही Milk Rate दर्ज करें।"
             });
+        }
+
+        if (
+            !Number.isFinite(morning) || morning < 0 ||
+            !Number.isFinite(evening) || evening < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "सुबह और शाम की दूध मात्रा सही दर्ज करें।"
+            });
+        }
+
+        let startDate = null;
+
+        if (milkStartDate) {
+            startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
+
+            if (
+                !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
+                Number.isNaN(startDate.getTime()) ||
+                startDate.toISOString().slice(0, 10) !== milkStartDate
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "सही Milk Start Date दर्ज करें।"
+                });
+            }
         }
 
         const customerId = await generateCustomerId();
@@ -241,7 +296,10 @@ app.post("/api/customer", requireDashboard, async (req, res) => {
             name: name.trim(),
             mobile: String(mobile || "").trim(),
             address: String(address || "").trim(),
-            rate: customerRate
+            rate: customerRate,
+            morningMilk: morning,
+            eveningMilk: evening,
+            milkStartDate: startDate
         });
 
         res.status(201).json({
@@ -280,12 +338,22 @@ app.get("/api/customer", requireDashboard, async (req, res) => {
         });
     }
 });
-// UPDATE CUSTOMER API
+
+ // UPDATE CUSTOMER API
 
 app.put("/api/customer/:id", requireDashboard, async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, mobile, address, rate } = req.body;
+
+        const {
+            name,
+            mobile,
+            address,
+            rate,
+            morningMilk,
+            eveningMilk,
+            milkStartDate
+        } = req.body;
 
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
@@ -304,6 +372,8 @@ app.put("/api/customer/:id", requireDashboard, async (req, res) => {
         }
 
         const newRate = Number(rate);
+        const morning = Number(morningMilk ?? 0);
+        const evening = Number(eveningMilk ?? 0);
 
         if (
             !name?.trim() ||
@@ -319,10 +389,40 @@ app.put("/api/customer/:id", requireDashboard, async (req, res) => {
             });
         }
 
+        if (
+            !Number.isFinite(morning) || morning < 0 ||
+            !Number.isFinite(evening) || evening < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "सुबह और शाम की दूध मात्रा सही दर्ज करें।"
+            });
+        }
+
+        let startDate = null;
+
+        if (milkStartDate) {
+            startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
+
+            if (
+                !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
+                Number.isNaN(startDate.getTime()) ||
+                startDate.toISOString().slice(0, 10) !== milkStartDate
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "सही Milk Start Date दर्ज करें।"
+                });
+            }
+        }
+
         customer.name = name.trim();
         customer.mobile = String(mobile || "").trim();
         customer.address = String(address || "").trim();
         customer.rate = newRate;
+        customer.morningMilk = morning;
+        customer.eveningMilk = evening;
+        customer.milkStartDate = startDate;
 
         await customer.save();
 

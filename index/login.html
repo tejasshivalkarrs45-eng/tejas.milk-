@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHIVALKAR NATURAL DAIRY FARM</title>
-
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b1f16">
     <link rel="stylesheet" href="/index/login.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +48,7 @@
                 <span>NATURAL DAIRY FARM</span>
             </h1>
 
-            <div class="title-divider">
+          <div class="title-divider">
                 <span></span>
                 <i>✦</i>
                 <span></span>
@@ -79,6 +80,18 @@
         <span>© 2026 SHIVALKAR NATURAL DAIRY FARM</span>
         <span>MADE WITH CARE</span>
     </footer>
-
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/service-worker.js")
+                .then(() => {
+                    console.log("Shivalkar Dairy App Ready!");
+                })
+                .catch((error) => {
+                    console.error("Service Worker Error:", error);
+                });
+        });
+    }
+</script>
 </body>
 </html>

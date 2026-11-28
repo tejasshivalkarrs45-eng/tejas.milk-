@@ -7,6 +7,9 @@
 
     <title>Shivalkar Dairy - Supplier Management</title>
 
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b1f16">
+
     <link rel="stylesheet" href="sup.css">
 </head>
 
@@ -285,6 +288,14 @@
 
 <!-- MAIN JAVASCRIPT -->
 <script src="sup.js"></script>
-
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+            .then(() => console.log("PWA Service Worker Registered"))
+            .catch(error => console.log("PWA Error:", error));
+    });
+}
+</script>
 </body>
 </html>
