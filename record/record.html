@@ -6,12 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shivalkar Dairy | Record Dashboard</title>
     <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0b1f16">
-   <link rel="stylesheet" href="../server/output.css">
-<link rel="stylesheet" href="record.css">
-
+    <meta name="theme-color" content="#0b1f16">
+    <link rel="stylesheet" href="../server/output.css">
+    <link rel="stylesheet" href="record.css">
     <script src="record.js" defer></script>
-    
 </head>
 <body>
 
@@ -71,7 +69,7 @@
                 </div>
             </div>
 
-            <!-- ANIMATED NOTIFICATION POPUP -->
+            <!-- NOTIFICATION POPUP -->
             <section class="notification-popup" id="notificationPopup"
                 aria-label="Notifications" hidden>
 
@@ -151,28 +149,32 @@
 
                 <!-- TABS AND SEARCH -->
                 <div class="records-toolbar">
-                    <!-- ADD CUSTOMER BUTTON -->
-<div class="add-customer-toolbar">
-   <button type="button" id="addCustomerButton">
-    + Add Customer
-</button>
+
+                    <div class="add-customer-toolbar">
+                        <button type="button" id="addCustomerButton">
+                            + Add Customer
+                        </button>
+                    </div>
+
+<div class="record-tabs">
+
+    <button class="tab-button active"
+        data-tab="dailyRecord">👑 Daily Record</button>
+
+    <button class="tab-button"
+        data-tab="recordList">☷ Record List</button>
+
+    <button class="tab-button"
+        data-tab="milkRecords">💧 Milk Records</button>
+
+    <button class="tab-button"
+        data-tab="bills">▤ Bills</button>
+
+    <button class="tab-button"
+        data-tab="reports">📊 Reports</button>
+
 </div>
 
-                    <div class="record-tabs">
-                        <button class="tab-button active"
-                            data-tab="recordList">☷ Record List</button>
-
-                        <button class="tab-button"
-                            data-tab="milkRecords">💧 Milk Records</button>
-
-                        <button class="tab-button"
-                            data-tab="bills">▤ Bills</button>
-
-                        <button class="tab-button"
-                            data-tab="reports">📊 Reports</button>
-                            <button class="tab-button"
-    data-tab="dailyRecord">👑 Daily Record</button>
-                    </div>
 
                     <div class="record-search">
                         <span>⌕</span>
@@ -181,12 +183,11 @@
                     </div>
 
                 </div>
-
-                <!-- RECORD LIST -->
-                <section class="tab-panel active" id="recordList">
+<!-- RECORD LIST -->
+<section class="tab-panel" id="recordList" hidden>
 
                     <div class="table-wrapper">
-                        <table>
+                        <table id="customerTable">
                             <thead>
                                 <tr>
                                     <th>S.No.</th>
@@ -195,6 +196,7 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="tableData">
                                 <tr>
                                     <td colspan="4">Records Loading...</td>
@@ -212,12 +214,14 @@
 
                 <!-- MILK RECORDS -->
                 <section class="tab-panel" id="milkRecords" hidden>
+
                     <div class="panel-heading">
                         <h3>💧 Milk Records</h3>
                         <p>Customer Milk Entry Management</p>
                     </div>
 
                     <div class="milk-category-grid">
+
                         <button class="milk-category regular-milk"
                             data-category="regular">
                             💧
@@ -238,6 +242,7 @@
                             <strong>Milk Not Taken</strong>
                             <span>Milk Deduction Entry</span>
                         </button>
+
                     </div>
 
                     <div id="milkEntryArea"></div>
@@ -245,43 +250,49 @@
 
                 <!-- BILLS -->
                 <section class="tab-panel" id="bills" hidden>
+
                     <div class="panel-heading">
                         <h3>▤ Customer Bills</h3>
                         <p>Monthly Customer Billing &amp; Account</p>
                     </div>
+
                     <div id="billContent"></div>
                 </section>
 
                 <!-- REPORTS -->
                 <section class="tab-panel" id="reports" hidden>
+
                     <div class="panel-heading">
                         <h3>📊 Customer Reports</h3>
                         <p>Milk Records &amp; Collection Reports</p>
                     </div>
+
                     <div id="reportContent"></div>
                 </section>
-                <!-- DAILY RECORD -->
-<section class="tab-panel" id="dailyRecord" hidden>
 
-    <div class="panel-heading">
-        <h3>👑 Daily Record</h3>
-        <p>Customer Wise Daily Milk Details</p>
-    </div>
+             
+               <!-- DAILY RECORD -->
+<section class="tab-panel active" id="dailyRecord">
 
-    <div class="daily-record-search">
-        <span>⌕</span>
-        <input
-            type="search"
-            id="dailyRecordSearch"
-            placeholder="Search Customer Name..."
-        >
-    </div>
+                    <div class="panel-heading">
+                        <h3>👑 Daily Record</h3>
+                        <p>Customer Wise Daily Milk Details</p>
+                    </div>
 
-    <div id="dailyRecordCustomerList">
-        <!-- Customer List JavaScript से आएगी -->
-    </div>
+                    <div class="daily-record-search">
+                        <span>⌕</span>
+                        <input
+                            type="search"
+                            id="dailyRecordSearch"
+                            placeholder="Search Customer Name..."
+                        >
+                    </div>
 
-</section>
+                    <div id="dailyRecordCustomerList">
+                        <!-- Customer List JavaScript से आएगी -->
+                    </div>
+
+                </section>
 
             </div>
 
@@ -345,16 +356,18 @@
     <div>Healthy Village... Prosperous India...</div>
 </footer>
 
-
 <!-- ADD / CUSTOMER MODAL -->
 <div class="modal-overlay" id="customerModal" hidden>
+
     <div class="modal-content">
+
         <div class="modal-heading">
             <h2 id="customerModalTitle">Add New Customer</h2>
             <button type="button" id="closeCustomerModal">×</button>
         </div>
 
         <form id="customerForm">
+
             <input type="hidden" id="customerRecordId">
 
             <label for="customerName">Customer Name</label>
@@ -374,6 +387,7 @@
                 step="0.01" required placeholder="Enter milk rate">
 
             <div class="regular-milk-fields">
+
                 <h3>🥛 Regular Milk Details</h3>
 
                 <label for="customerMorningMilk">Morning Milk (Litre)</label>
@@ -388,26 +402,32 @@
 
                 <label for="customerMilkStartDate">Milk Start Date</label>
                 <input type="date" id="customerMilkStartDate">
+
             </div>
 
             <div class="modal-actions">
+
                 <button type="submit" id="saveCustomerButton">
                     Save Customer
                 </button>
+
                 <button type="button" id="cancelCustomerButton">
                     Cancel
                 </button>
+
             </div>
+
         </form>
     </div>
 </div>
 
-
-<!-- 3D CUSTOMER PROFILE POPUP -->
+<!-- CUSTOMER PROFILE POPUP -->
 <div class="customer-profile-overlay" id="customerProfileModal" hidden>
+
     <div class="customer-profile-card" id="customerProfileCard">
 
         <div class="profile-card-top">
+
             <div class="profile-brand">
                 <span>🐃</span>
                 <div>
@@ -417,19 +437,26 @@
             </div>
 
             <span class="profile-status" id="profileStatus">ACTIVE</span>
-            <button type="button" class="profile-close" id="closeProfileModal">×</button>
+
+            <button type="button" class="profile-close"
+                id="closeProfileModal">×</button>
+
         </div>
 
         <div class="profile-hero">
+
             <div class="profile-avatar">👤</div>
+
             <div>
                 <p>CUSTOMER PROFILE</p>
                 <h2 id="profileName">Customer Name</h2>
                 <span id="profileCustomerId">Customer ID: -</span>
             </div>
+
         </div>
 
         <div class="profile-details">
+
             <div class="profile-detail-item">
                 <span>📱 Mobile Number</span>
                 <strong id="profileMobile">-</strong>
@@ -444,11 +471,26 @@
                 <span>🥛 Milk Rate</span>
                 <strong id="profileRate">₹0 / Litre</strong>
             </div>
+            <div class="profile-detail-item">
+    <span>🌅 Morning Status</span>
+    <strong id="profileMorningStatus">Regular</strong>
+</div>
+
+<div class="profile-detail-item">
+    <span>🌙 Evening Status</span>
+    <strong id="profileEveningStatus">Regular</strong>
+</div>
+
         </div>
 
         <div class="profile-actions">
-            <button type="button" id="profileEditButton">✏️ Edit Customer</button>
-            <button type="button" id="profileDeleteButton">🗑 Delete Customer</button>
+            <button type="button" id="profileEditButton">
+                ✏️ Edit Customer
+            </button>
+
+            <button type="button" id="profileDeleteButton">
+                🗑 Delete Customer
+            </button>
         </div>
 
         <div class="profile-card-footer">
@@ -458,7 +500,8 @@
     </div>
 </div>
 
-<!-- DAILY RECORD HOLOGRAPHIC DASHBOARD -->
+<!--
+ DAILY RECORD DASHBOARD -->
 <div class="daily-record-overlay" id="dailyRecordModal" hidden>
 
     <div class="daily-record-modal">
@@ -474,32 +517,72 @@
         <main class="holo-main">
 
             <header class="holo-topbar">
+
                 <div>
-                    <span class="holo-eyebrow">SHIVALKAR NATURAL DAIRY FARM</span>
+                    <span class="holo-eyebrow">
+                        SHIVALKAR NATURAL DAIRY FARM
+                    </span>
+
                     <h2 id="dailyCustomerName">Customer Name</h2>
                     <p id="dailyCustomerId">Customer ID: -</p>
                 </div>
+
                 <button type="button" id="closeDailyRecordModal">×</button>
+
             </header>
 
             <section class="holo-date-panel">
                 <label for="dailyRecordDate">📅 Select Date</label>
                 <input type="date" id="dailyRecordDate">
             </section>
+            <section class="milk-status-control">
+
+    <div class="slot-status-card">
+        <h3>🌅 Morning Status</h3>
+        <p id="dailyMorningStatus">Regular</p>
+
+        <label>
+            <input type="checkbox" id="morningWhatsAppCheck">
+            Resume के बाद WhatsApp खोलें
+        </label>
+
+        <button type="button" id="morningResumeButton">
+            Resume Morning
+        </button>
+    </div>
+
+    <div class="slot-status-card">
+        <h3>🌙 Evening Status</h3>
+        <p id="dailyEveningStatus">Regular</p>
+
+        <label>
+            <input type="checkbox" id="eveningWhatsAppCheck">
+            Resume के बाद WhatsApp खोलें
+        </label>
+
+        <button type="button" id="eveningResumeButton">
+            Resume Evening
+        </button>
+    </div>
+
+</section>
 
             <section class="holo-dashboard-grid">
 
                 <article class="holo-card holo-total-card">
                     <span>Total Milk</span>
                     <strong id="dailyTotalMilk">0 L</strong>
+
                     <div class="holo-mini-chart">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                        <i></i><i></i><i></i><i></i>
+                        <i></i><i></i><i></i>
                     </div>
                 </article>
 
                 <article class="holo-card holo-amount-card">
                     <span>Total Amount</span>
                     <strong id="dailyTotalAmount">₹0</strong>
+
                     <div class="holo-orbit">
                         <div class="holo-orbit-core">₹</div>
                     </div>
@@ -514,8 +597,10 @@
                 <article class="holo-card holo-wide-card">
                     <h3>🌆 Evening Milk</h3>
                     <div id="dailyEveningDetails">Loading...</div>
+
                     <div class="holo-evening-bars">
-                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                        <i></i><i></i><i></i>
+                        <i></i><i></i><i></i>
                     </div>
                 </article>
 
@@ -530,9 +615,6 @@
     </div>
 </div>
 
-</div>
-
-
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -542,5 +624,6 @@ if ("serviceWorker" in navigator) {
     });
 }
 </script>
+
 </body>
 </html>

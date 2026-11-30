@@ -160,6 +160,62 @@ const Record = mongoose.models.Record ||
 const Supplier = mongoose.models.Supplier ||
     mongoose.model("Supplier", supplierSchema);
 // NEW CUSTOMER MODEL
+// MORNING / EVENING MILK STATUS
+
+
+const milkStatusSchema = new mongoose.Schema({
+    status: {
+        type: String,
+        enum: ["Regular", "Leave", "Absent", "Reduced"],
+        default: "Regular"
+    },
+
+    leaveStartDate: {
+        type: Date,
+        default: null
+    },
+
+    leaveEndDate: {
+        type: Date,
+        default: null
+    },
+
+    resumeDate: {
+        type: Date,
+        default: null
+    },
+    scheduledStatus: {
+    type: String,
+    enum: ["Leave", "Absent", "Reduced", null],
+    default: null
+},
+
+scheduledStartDate: {
+    type: Date,
+    default: null
+},
+
+    reducedQuantity: {
+        type: Number,
+        default: null,
+        min: 0
+    },
+
+    history: [{
+        status: {
+            type: String,
+            enum: ["Regular", "Leave", "Absent", "Reduced"]
+        },
+        startDate: Date,
+        endDate: Date,
+        resumeDate: Date,
+        quantity: Number,
+        updatedAt: {
+            type: Date,
+            default: Date.now
+        }
+    }]
+}, { _id: false });
 
 const customerSchema = new mongoose.Schema({
     customerId: {
@@ -200,6 +256,16 @@ const customerSchema = new mongoose.Schema({
     milkStartDate: {
         type: Date,
         default: null
+    },
+
+    // SEPARATE MORNING AND EVENING STATUS
+    morningStatus: {
+        type: milkStatusSchema,
+        default: () => ({})
+    },
+    eveningStatus: {
+        type: milkStatusSchema,
+        default: () => ({})
     },
 
     status: {
@@ -399,23 +465,22 @@ app.put("/api/customer/:id", requireDashboard, async (req, res) => {
             });
         }
 
-        let startDate = null;
+     let startDate = customer.milkStartDate;
 
-        if (milkStartDate) {
-            startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
+if (milkStartDate) {
+    startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
 
-            if (
-                !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
-                Number.isNaN(startDate.getTime()) ||
-                startDate.toISOString().slice(0, 10) !== milkStartDate
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "सही Milk Start Date दर्ज करें।"
-                });
-            }
-        }
-
+    if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
+        Number.isNaN(startDate.getTime()) ||
+        startDate.toISOString().slice(0, 10) !== milkStartDate
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "सही Milk Start Date दर्ज करें।"
+        });
+    }
+}
         customer.name = name.trim();
         customer.mobile = String(mobile || "").trim();
         customer.address = String(address || "").trim();
@@ -516,6 +581,357 @@ app.get("/api/customer/:id", requireDashboard, async (req, res) => {
 
 const Customer = mongoose.models.Customer ||
     mongoose.model("Customer", customerSchema);
+
+
+// NOTIFICATION MODEL
+
+const notificationSchema = new mongoose.Schema({
+    customerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Customer",
+        required: true
+    },
+    customerName: {
+        type: String,
+        required: true
+    },
+   slot: {
+    type: String,
+    enum: ["morning", "evening", "both"],
+    required: true
+},
+    type: {
+        type: String,
+        default: "Leave Expired"
+    },
+    message: {
+        type: String,
+        required: true
+    },
+    leaveEndDate: {
+        type: Date,
+        required: true
+    },
+    isRead: {
+        type: Boolean,
+        default: false
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+// SAME LEAVE DUPLICATE NOTIFICATION रोकना
+
+notificationSchema.index(
+    { customerId: 1, slot: 1, leaveEndDate: 1, type: 1 },
+    { unique: true }
+);
+
+const Notification = mongoose.models.Notification ||
+    mongoose.model("Notification", notificationSchema);
+
+// CUSTOMER MILK STATUS API
+app.put("/api/customer/:id/milk-status", requireDashboard, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { slot, status, startDate, endDate, quantity, resumeDate } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer ID सही नहीं है।"
+            });
+        }
+
+        if (!["morning", "evening"].includes(slot)) {
+            return res.status(400).json({
+                success: false,
+                message: "Morning या Evening चुनें।"
+            });
+        }
+
+        if (!["Leave", "Absent", "Reduced", "Regular"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "सही Milk Status चुनें।"
+            });
+        }
+
+        function parseDate(value) {
+            if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                return null;
+            }
+
+            const date = new Date(`${value}T00:00:00.000Z`);
+
+            if (
+                Number.isNaN(date.getTime()) ||
+                date.toISOString().slice(0, 10) !== value
+            ) {
+                return null;
+            }
+
+            return date;
+        }
+
+        const customer = await Customer.findById(id);
+
+        if (!customer) {
+            return res.status(404).json({
+                success: false,
+                message: "Customer नहीं मिला।"
+            });
+        }
+
+        const statusField = slot === "morning"
+            ? "morningStatus"
+            : "eveningStatus";
+
+       if (!customer[statusField]) {
+    customer[statusField] = {
+        status: "Regular",
+        history: []
+    };
+}
+
+const currentStatus = customer[statusField];
+
+if (!Array.isArray(currentStatus.history)) {
+    currentStatus.history = [];
+}
+
+        let historyEntry = {
+            status,
+            updatedAt: new Date()
+        };
+
+        if (status === "Leave") {
+            const from = parseDate(startDate);
+            const to = parseDate(endDate);
+
+            if (!from || !to || from > to) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Leave की सही Start और End Date दर्ज करें।"
+                });
+            }
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
+
+currentStatus.leaveStartDate = from;
+currentStatus.leaveEndDate = to;
+currentStatus.resumeDate = null;
+currentStatus.reducedQuantity = null;
+
+if (from <= today) {
+    currentStatus.status = "Leave";
+    currentStatus.scheduledStatus = null;
+    currentStatus.scheduledStartDate = null;
+} else {
+    currentStatus.scheduledStatus = "Leave";
+    currentStatus.scheduledStartDate = from;
+}
+
+            historyEntry.startDate = from;
+            historyEntry.endDate = to;
+        }
+
+        if (status === "Absent") {
+    const from = parseDate(startDate);
+
+    if (!from) {
+        return res.status(400).json({
+            success: false,
+            message: "Absent की सही Start Date दर्ज करें।"
+        });
+    }
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    currentStatus.leaveStartDate = null;
+    currentStatus.leaveEndDate = null;
+    currentStatus.resumeDate = null;
+    currentStatus.reducedQuantity = null;
+
+    if (from <= today) {
+        currentStatus.status = "Absent";
+        currentStatus.scheduledStatus = null;
+        currentStatus.scheduledStartDate = null;
+    } else {
+        currentStatus.scheduledStatus = "Absent";
+        currentStatus.scheduledStartDate = from;
+    }
+
+    historyEntry.startDate = from;
+}
+
+     if (status === "Reduced") {
+    const from = parseDate(startDate);
+    const reduced = Number(quantity);
+
+    if (
+        !from ||
+        quantity === undefined ||
+        quantity === null ||
+        quantity === "" ||
+        !Number.isFinite(reduced) ||
+        reduced < 0
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Reduced Quantity और Start Date सही दर्ज करें।"
+        });
+    }
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    currentStatus.leaveStartDate = null;
+    currentStatus.leaveEndDate = null;
+    currentStatus.resumeDate = null;
+
+    if (from <= today) {
+        currentStatus.status = "Reduced";
+        currentStatus.reducedQuantity = reduced;
+        currentStatus.scheduledStatus = null;
+        currentStatus.scheduledStartDate = null;
+    } else {
+        currentStatus.scheduledStatus = "Reduced";
+        currentStatus.scheduledStartDate = from;
+        currentStatus.reducedQuantity = reduced;
+    }
+
+    historyEntry.startDate = from;
+    historyEntry.quantity = reduced;
+}
+        if (status === "Regular") {
+            const resumed = parseDate(resumeDate);
+
+            if (!resumed) {
+                return res.status(400).json({
+                    success: false,
+                    message: "सही Resume Date दर्ज करें।"
+                });
+            }
+
+            currentStatus.status = "Regular";
+            currentStatus.resumeDate = resumed;
+            currentStatus.leaveStartDate = null;
+            currentStatus.leaveEndDate = null;
+            currentStatus.reducedQuantity = null;
+
+            historyEntry.startDate = resumed;
+            historyEntry.resumeDate = resumed;
+        }
+
+        currentStatus.history.push(historyEntry);
+
+        customer.markModified(statusField);
+        await customer.save();
+
+        res.json({
+            success: true,
+            message: `${slot === "morning" ? "Morning" : "Evening"} Status Update हो गया।`,
+            data: customer
+        });
+
+    } catch (err) {
+        console.error("Milk Status Update Error:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "Milk Status Update नहीं हुआ।"
+        });
+    }
+});
+
+// SCHEDULED MILK STATUS API
+app.post("/api/scheduler/milk-status", async (req, res) => {
+    try {
+        const secret = req.headers["x-scheduler-secret"];
+        const savedSecret = process.env.SCHEDULER_SECRET;
+
+        if (
+            !secret ||
+            !savedSecret ||
+            Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+            !crypto.timingSafeEqual(
+                Buffer.from(secret),
+                Buffer.from(savedSecret)
+            )
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        await applyScheduledMilkStatus();
+
+        res.json({
+          
+            success: true,
+            message: "Scheduled Milk Status Check Completed"
+        });
+
+    } catch (error) {
+        console.error("Scheduler API Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Scheduler Check Failed"
+        });
+    }
+});
+
+
+
+// APPLY SCHEDULED MILK STATUS
+async function applyScheduledMilkStatus() {
+    try {
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+
+        const customers = await Customer.find({
+            $or: [
+                { "morningStatus.scheduledStartDate": { $lte: today } },
+                { "eveningStatus.scheduledStartDate": { $lte: today } }
+            ]
+        });
+
+        for (const customer of customers) {
+            for (const slot of ["morningStatus", "eveningStatus"]) {
+                const currentStatus = customer[slot];
+
+                if (
+                    currentStatus &&
+                    currentStatus.scheduledStatus &&
+                    currentStatus.scheduledStartDate &&
+                    new Date(currentStatus.scheduledStartDate) <= today
+                ) {
+                    currentStatus.status = currentStatus.scheduledStatus;
+                    currentStatus.scheduledStatus = null;
+                    currentStatus.scheduledStartDate = null;
+                }
+            }
+
+            customer.markModified("morningStatus");
+            customer.markModified("eveningStatus");
+
+            await customer.save();
+        }
+
+        console.log("Scheduled Milk Status Check Completed");
+    } catch (error) {
+        console.error("Scheduled Milk Status Error:", error);
+    }
+}
+
+
+
 // NEW SUPPLIER PERSONAL ID MODEL
 const supplierProfileSchema = new mongoose.Schema({
     name: {

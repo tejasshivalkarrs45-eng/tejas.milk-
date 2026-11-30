@@ -1,4 +1,5 @@
 
+
 const API_URL = "https://shivalkar-dairy-backend.onrender.com";
 let customerData = [];
 
@@ -25,17 +26,19 @@ function openCustomerModal(customer = null) {
 
     document.getElementById("customerRate").value =
         customer?.rate ?? "";
-// REGULAR MILK DETAILS
-document.getElementById("customerMorningMilk").value =
-    customer?.morningMilk ?? 0;
 
-document.getElementById("customerEveningMilk").value =
-    customer?.eveningMilk ?? 0;
+    // REGULAR MILK DETAILS
+    document.getElementById("customerMorningMilk").value =
+        customer?.morningMilk ?? 0;
 
-document.getElementById("customerMilkStartDate").value =
-    customer?.milkStartDate
-        ? new Date(customer.milkStartDate).toISOString().split("T")[0]
-        : "";
+    document.getElementById("customerEveningMilk").value =
+        customer?.eveningMilk ?? 0;
+
+    document.getElementById("customerMilkStartDate").value =
+        customer?.milkStartDate
+            ? new Date(customer.milkStartDate).toISOString().split("T")[0]
+            : "";
+
     document.getElementById("customerModalTitle").textContent =
         customer ? "Edit Customer" : "Add New Customer";
 
@@ -77,8 +80,10 @@ async function loadCustomers() {
         });
 
         const result = await response.json();
-         console.log("CUSTOMER API STATUS:", response.status);
-console.log("CUSTOMER API RESULT:", result);
+
+        console.log("CUSTOMER API STATUS:", response.status);
+        console.log("CUSTOMER API RESULT:", result);
+
         if (!response.ok || result.success === false) {
             throw new Error(result.message || "Customer Load Failed");
         }
@@ -89,7 +94,16 @@ console.log("CUSTOMER API RESULT:", result);
                 ? result.data
                 : [];
 
-        showCustomers(customerData);
+        const searchInput = document.getElementById("search");
+        const searchText = searchInput?.value.toLowerCase().trim() || "";
+
+        const visibleCustomers = customerData.filter(customer =>
+            String(customer.name || "").toLowerCase().includes(searchText) ||
+            String(customer.mobile || "").includes(searchText) ||
+            String(customer.customerId || "").toLowerCase().includes(searchText)
+        );
+
+        showCustomers(visibleCustomers);
         showDailyRecordCustomers(customerData);
         updateSummary();
 
@@ -100,6 +114,7 @@ console.log("CUSTOMER API RESULT:", result);
             `<tr><td colspan="4">Customer Load नहीं हुए। Login और Server जाँचें।</td></tr>`;
     }
 }
+
 // DAILY RECORD CUSTOMER LIST
 function showDailyRecordCustomers(data = customerData) {
     const list = document.getElementById("dailyRecordCustomerList");
@@ -111,14 +126,36 @@ function showDailyRecordCustomers(data = customerData) {
         return;
     }
 
-    list.innerHTML = data.map((customer, index) => `
-        <div class="daily-customer-card"
-             data-customer-id="${customer._id}">
-            <span>${index + 1}.</span>
-            <strong>${customer.name}</strong>
-            <span>👑 View Record</span>
-        </div>
-    `).join("");
+    list.innerHTML = data.map((customer, index) => {
+        const morning = Number(customer.morningMilk) || 0;
+        const evening = Number(customer.eveningMilk) || 0;
+
+        let milkType = "";
+
+        if (morning > 0 && evening > 0) {
+            milkType = " Morning + Evening";
+        } else if (morning > 0) {
+            milkType = " Morning";
+        } else if (evening > 0) {
+            milkType = " Evening";
+        } else {
+            milkType = "No Regular Milk";
+        }
+
+        return `
+            <div class="daily-customer-card"
+                 data-customer-id="${customer._id}">
+                <span>${index + 1}.</span>
+
+                <div>
+                    <strong>${customer.name}</strong>
+                    <small class="customer-milk-type">${milkType}</small>
+                </div>
+
+                <span>👑 View Record</span>
+            </div>
+        `;
+    }).join("");
 }
 
 // DAILY RECORD SEARCH
@@ -132,7 +169,8 @@ document.getElementById("dailyRecordSearch")
 
         showDailyRecordCustomers(filteredCustomers);
     });
-   // DAILY RECORD POPUP
+
+// DAILY RECORD POPUP
 let selectedDailyCustomer = null;
 
 // OPEN POPUP ON CUSTOMER CLICK
@@ -150,6 +188,26 @@ document.getElementById("dailyRecordCustomerList")
         if (!customer) return;
 
         selectedDailyCustomer = customer;
+        // SHOW MORNING AND EVENING STATUS
+document.getElementById("dailyMorningStatus").textContent =
+    customer.morningStatus?.status || "Regular";
+
+document.getElementById("dailyEveningStatus").textContent =
+    customer.eveningStatus?.status || "Regular";
+
+// SHOW RESUME ONLY WHEN SLOT IS CLOSED
+const morningStatus = customer.morningStatus?.status || "Regular";
+const eveningStatus = customer.eveningStatus?.status || "Regular";
+
+const morningClosed = ["Leave", "Absent"].includes(morningStatus);
+const eveningClosed = ["Leave", "Absent"].includes(eveningStatus);
+
+document.getElementById("morningResumeButton").hidden = !morningClosed;
+document.getElementById("eveningResumeButton").hidden = !eveningClosed;
+
+document.getElementById("morningWhatsAppCheck").closest("label").hidden = !morningClosed;
+document.getElementById("eveningWhatsAppCheck").closest("label").hidden = !eveningClosed;
+
 
         document.getElementById("dailyCustomerName").textContent =
             customer.name || "Customer Name";
@@ -159,6 +217,7 @@ document.getElementById("dailyRecordCustomerList")
 
         // TODAY'S DATE
         const today = new Date();
+
         const localDate = [
             today.getFullYear(),
             String(today.getMonth() + 1).padStart(2, "0"),
@@ -168,6 +227,7 @@ document.getElementById("dailyRecordCustomerList")
         document.getElementById("dailyRecordDate").value = localDate;
 
         document.getElementById("dailyRecordModal").hidden = false;
+        loadDailyCustomerRecords();
     });
 
 // CLOSE POPUP
@@ -182,8 +242,9 @@ document.getElementById("dailyRecordModal")
         if (event.target === this) {
             this.hidden = true;
         }
-    }); 
-    // LOAD DAILY CUSTOMER RECORDS
+    });
+
+// LOAD DAILY CUSTOMER RECORDS
 async function loadDailyCustomerRecords() {
     if (!selectedDailyCustomer) return;
 
@@ -263,18 +324,10 @@ async function loadDailyCustomerRecords() {
     }
 }
 
-// LOAD RECORD WHEN CUSTOMER POPUP OPENS
-document.getElementById("dailyRecordCustomerList")
-    .addEventListener("click", function (event) {
-        if (event.target.closest(".daily-customer-card")) {
-            loadDailyCustomerRecords();
-        }
-    });
-
 // CHANGE DATE
 document.getElementById("dailyRecordDate")
     .addEventListener("change", loadDailyCustomerRecords);
-// SHOW CUSTOMERS
+    // SHOW CUSTOMERS
 function showCustomers(data) {
     tableData.innerHTML = "";
 
@@ -287,10 +340,6 @@ function showCustomers(data) {
         return;
     }
 
-
-
-
-
     data.forEach((customer, index) => {
         const row = document.createElement("tr");
 
@@ -301,59 +350,61 @@ function showCustomers(data) {
         nameCell.textContent = customer.name || "";
 
         const dateCell = document.createElement("td");
-       dateCell.textContent = customer.updatedAt
-    ? new Date(customer.updatedAt).toLocaleDateString("en-IN")
-    : "-";
+        dateCell.textContent = customer.updatedAt
+            ? new Date(customer.updatedAt).toLocaleDateString("en-IN")
+            : "-";
 
         const actionCell = document.createElement("td");
 
-      
-// VIEW CUSTOMER PROFILE
-const viewButton = document.createElement("button");
-viewButton.textContent = "View";
-viewButton.className = "view-btn";
+        // VIEW CUSTOMER PROFILE
+        const viewButton = document.createElement("button");
+        viewButton.textContent = "View";
+        viewButton.className = "view-btn";
 
-viewButton.addEventListener("click", () => {
-    const profileModal = document.getElementById("customerProfileModal");
+        viewButton.addEventListener("click", () => {
+            const profileModal =
+                document.getElementById("customerProfileModal");
 
-    document.getElementById("profileName").textContent =
-        customer.name || "Customer Name";
+            document.getElementById("profileName").textContent =
+                customer.name || "Customer Name";
 
-    document.getElementById("profileCustomerId").textContent =
-        "Customer ID: " + (customer.customerId || "-");
+            document.getElementById("profileCustomerId").textContent =
+                "Customer ID: " + (customer.customerId || "-");
 
-    document.getElementById("profileMobile").textContent =
-        customer.mobile || "-";
+            document.getElementById("profileMobile").textContent =
+                customer.mobile || "-";
 
-    document.getElementById("profileAddress").textContent =
-        customer.address || "-";
+            document.getElementById("profileAddress").textContent =
+                customer.address || "-";
 
-    document.getElementById("profileRate").textContent =
-        "₹" + (customer.rate ?? 0) + " / Litre";
+            document.getElementById("profileRate").textContent =
+                "₹" + (customer.rate || 0);
+                document.getElementById("profileMorningStatus").textContent =
+    customer.morningStatus?.status || "Regular";
 
-    document.getElementById("profileStatus").textContent =
-        customer.status || "ACTIVE";
+document.getElementById("profileEveningStatus").textContent =
+    customer.eveningStatus?.status || "Regular";
 
-    document.getElementById("profileEditButton").onclick = () => {
-        profileModal.hidden = true;
-        openCustomerModal(customer);
-    };
+            document.getElementById("profileMorningMilk").textContent =
+                (customer.morningMilk || 0) + " L";
 
-    document.getElementById("profileDeleteButton").onclick = () => {
-        profileModal.hidden = true;
-        deleteCustomer(customer._id);
-    };
+            document.getElementById("profileEveningMilk").textContent =
+                (customer.eveningMilk || 0) + " L";
 
-    profileModal.hidden = false;
-});
+            profileModal.hidden = false;
 
-// CLOSE CUSTOMER PROFILE
-document.getElementById("closeProfileModal")
-    .addEventListener("click", () => {
-        document.getElementById("customerProfileModal").hidden = true;
-    });
+            document.getElementById("profileEditButton").onclick = () => {
+                profileModal.hidden = true;
+                openCustomerModal(customer);
+            };
 
-        // EDIT
+            document.getElementById("profileDeleteButton").onclick = () => {
+                profileModal.hidden = true;
+                deleteCustomer(customer._id);
+            };
+        });
+
+        // EDIT BUTTON
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
         editButton.className = "edit-btn";
@@ -362,7 +413,7 @@ document.getElementById("closeProfileModal")
             openCustomerModal(customer);
         });
 
-        // DELETE
+        // DELETE BUTTON
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
         deleteButton.className = "delete-btn";
@@ -371,95 +422,104 @@ document.getElementById("closeProfileModal")
             deleteCustomer(customer._id);
         });
 
-        actionCell.append(viewButton, editButton, deleteButton);
+        actionCell.appendChild(viewButton);
+        actionCell.appendChild(editButton);
+        actionCell.appendChild(deleteButton);
 
-        row.append(serialCell, nameCell, dateCell, actionCell);
+        row.appendChild(serialCell);
+        row.appendChild(nameCell);
+        row.appendChild(dateCell);
+        row.appendChild(actionCell);
+
         tableData.appendChild(row);
     });
 }
 
+// CLOSE CUSTOMER PROFILE
+document.getElementById("closeProfileModal")
+    .addEventListener("click", () => {
+        document.getElementById("customerProfileModal").hidden = true;
+    });
+
+// CLOSE PROFILE ON BACKGROUND CLICK
+document.getElementById("customerProfileModal")
+    .addEventListener("click", function (event) {
+        if (event.target === this) {
+            this.hidden = true;
+        }
+    });
+
 // ADD / UPDATE CUSTOMER
-customerForm.addEventListener("submit", async function(event) {
+customerForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const id = document.getElementById("customerRecordId").value;
-const customer = {
-    name: document.getElementById("customerName").value.trim(),
-    mobile: document.getElementById("customerMobile").value.trim(),
-    address: document.getElementById("customerAddress").value.trim(),
-    rate: Number(document.getElementById("customerRate").value),
 
-    // REGULAR MILK DETAILS
-    morningMilk: Number(
-        document.getElementById("customerMorningMilk").value
-    ) || 0,
+    const customer = {
+        name: document.getElementById("customerName").value.trim(),
+        mobile: document.getElementById("customerMobile").value.trim(),
+        address: document.getElementById("customerAddress").value.trim(),
+        rate: Number(document.getElementById("customerRate").value) || 0,
+        morningMilk: Number(
+            document.getElementById("customerMorningMilk").value
+        ) || 0,
+        eveningMilk: Number(
+            document.getElementById("customerEveningMilk").value
+        ) || 0,
+        milkStartDate:
+            document.getElementById("customerMilkStartDate").value
+    };
 
-    eveningMilk: Number(
-        document.getElementById("customerEveningMilk").value
-    ) || 0,
-
-    milkStartDate:
-        document.getElementById("customerMilkStartDate").value || null
-};
-
-    if (!customer.name || !Number.isFinite(customer.rate) || customer.rate < 0) {
-        alert("कृपया Customer Name और सही Milk Rate भरें।");
+    if (!customer.name) {
+        alert("कृपया Customer Name भरें।");
         return;
     }
 
-    const saveButton = document.getElementById("saveCustomerButton");
-    saveButton.disabled = true;
-
     try {
         const response = await fetch(
-id
-    ? `${API_URL}/api/customer/${encodeURIComponent(id)}`
-    : `${API_URL}/api/customer`,            {
+            id
+                ? `${API_URL}/api/customer/${encodeURIComponent(id)}`
+                : `${API_URL}/api/customer`,
+            {
                 method: id ? "PUT" : "POST",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
+                credentials: "include",
                 body: JSON.stringify(customer)
             }
         );
 
         const result = await response.json();
-        console.log("CUSTOMER DATA FROM SERVER:", result);
-              
-        if (!response.ok || result.success === false) {
-            throw new Error(result.message || "Save Failed");
-        }
 
-        alert(id
-            ? "Customer सफलतापूर्वक Update हुआ!"
-            : "Customer सफलतापूर्वक Save हुआ!");
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || "Customer Save नहीं हुआ।");
+        }
 
         closeCustomerModal();
         await loadCustomers();
 
+        alert(id ? "Customer Update हो गया!" : "Customer Add हो गया!");
+
     } catch (error) {
-        console.error(error);
-        alert(error.message || "Customer Save नहीं हुआ।");
-    } finally {
-        saveButton.disabled = false;
+        console.error("CUSTOMER SAVE ERROR:", error);
+        alert(error.message || "Customer Save करने में समस्या आई।");
     }
 });
 
 // DELETE CUSTOMER
 async function deleteCustomer(id) {
-    if (!id) {
-        alert("Customer ID उपलब्ध नहीं है।");
-        return;
-    }
+    if (!id) return;
 
-    if (!confirm("क्या आप इस Customer को Delete करना चाहते हैं?")) {
-        return;
-    }
+    const confirmDelete = confirm(
+        "क्या आप इस Customer को Delete करना चाहते हैं?"
+    );
+
+    if (!confirmDelete) return;
 
     try {
         const response = await fetch(
-            `${API_URL}/${encodeURIComponent(id)}`,
+            `${API_URL}/api/customer/${encodeURIComponent(id)}`,
             {
                 method: "DELETE",
                 credentials: "include"
@@ -469,20 +529,19 @@ async function deleteCustomer(id) {
         const result = await response.json();
 
         if (!response.ok || result.success === false) {
-            throw new Error(result.message || "Delete Failed");
+            throw new Error(result.message || "Customer Delete नहीं हुआ।");
         }
 
-        alert("Customer Delete हो गया।");
         await loadCustomers();
+        alert("Customer Delete हो गया!");
 
     } catch (error) {
-        console.error(error);
-        alert(error.message || "Customer Delete नहीं हुआ।");
+        console.error("DELETE CUSTOMER ERROR:", error);
+        alert(error.message || "Customer Delete करने में समस्या आई।");
     }
 }
-
 // SEARCH
-document.getElementById("search").addEventListener("input", function() {
+document.getElementById("search").addEventListener("input", function () {
     const searchText = this.value.toLowerCase().trim();
 
     const filtered = customerData.filter(customer =>
@@ -552,7 +611,7 @@ document.getElementById("markAllRead")
             `<div class="notification-empty">अभी कोई Notification नहीं है।</div>`;
     });
 
-    // REGULAR MILK ENTRY FORM
+// REGULAR MILK ENTRY FORM
 document.querySelector('[data-category="regular"]')
     .addEventListener("click", () => {
 
@@ -590,9 +649,7 @@ document.querySelector('[data-category="regular"]')
                 <input type="number" id="eveningMilk" min="0" step="0.01">
 
                 <p>Total Milk: <strong id="totalMilkEntry">0 L</strong></p>
-
                 <p>Milk Rate: <strong id="milkRateEntry">₹0</strong></p>
-
                 <p>Total Amount: <strong id="milkAmountEntry">₹0</strong></p>
 
                 <button type="button" id="saveRegularMilk">
@@ -601,14 +658,23 @@ document.querySelector('[data-category="regular"]')
             </div>
         `;
 
-        document.getElementById("milkDate").value =
-            new Date().toISOString().split("T")[0];
+        const now = new Date();
+
+        document.getElementById("milkDate").value = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0")
+        ].join("-");
 
         const customerSelect = document.getElementById("milkCustomer");
 
         function calculateMilk() {
-            const morning = Number(document.getElementById("morningMilk").value) || 0;
-            const evening = Number(document.getElementById("eveningMilk").value) || 0;
+            const morning =
+                Number(document.getElementById("morningMilk").value) || 0;
+
+            const evening =
+                Number(document.getElementById("eveningMilk").value) || 0;
+
             const total = morning + evening;
 
             const selectedCustomer = customerData.find(
@@ -631,78 +697,95 @@ document.querySelector('[data-category="regular"]')
         }
 
         customerSelect.addEventListener("change", calculateMilk);
-        document.getElementById("morningMilk").addEventListener("input", calculateMilk);
-        document.getElementById("eveningMilk").addEventListener("input", calculateMilk);
+
+        document.getElementById("morningMilk")
+            .addEventListener("input", calculateMilk);
+
+        document.getElementById("eveningMilk")
+            .addEventListener("input", calculateMilk);
 
         // SAVE REGULAR MILK ENTRY
-document.getElementById("saveRegularMilk").addEventListener("click", async () => {
+        document.getElementById("saveRegularMilk")
+            .addEventListener("click", async () => {
 
-    const customer = customerData.find(
-        c => c._id === customerSelect.value
-    );
+                const customer = customerData.find(
+                    c => c._id === customerSelect.value
+                );
 
-    const date = document.getElementById("milkDate").value;
-    const morning = Number(document.getElementById("morningMilk").value) || 0;
-    const evening = Number(document.getElementById("eveningMilk").value) || 0;
+                const date = document.getElementById("milkDate").value;
 
-    if (!customer) {
-        alert("पहले Customer चुनें।");
-        return;
-    }
+                const morning =
+                    Number(document.getElementById("morningMilk").value) || 0;
 
-    if (!date || (morning <= 0 && evening <= 0)) {
-        alert("Date और दूध की मात्रा भरें।");
-        return;
-    }
+                const evening =
+                    Number(document.getElementById("eveningMilk").value) || 0;
 
-    const totalMilk = morning + evening;
-    const rate = Number(customer.rate) || 0;
+                if (!customer) {
+                    alert("पहले Customer चुनें।");
+                    return;
+                }
 
-    const record = {
-        entryType: "regular",
-        customerId: customer.customerId,
-        customerMongoId: customer._id,
-        customerName: customer.name,
-        date: date,
-        morningMilk: morning,
-        eveningMilk: evening,
-        totalMilk: totalMilk,
-        rate: rate,
-        totalAmount: totalMilk * rate
-    };
+                if (!date || (morning <= 0 && evening <= 0)) {
+                    alert("Date और दूध की मात्रा भरें।");
+                    return;
+                }
 
-    const saveButton = document.getElementById("saveRegularMilk");
-    saveButton.disabled = true;
+                const totalMilk = morning + evening;
+                const rate = Number(customer.rate) || 0;
 
-    try {
-        const response = await fetch(
-            "https://shivalkar-dairy-backend.onrender.com/api/record",
-            {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(record)
-            }
-        );
+                const record = {
+                    entryType: "regular",
+                    customerId: customer.customerId,
+                    customerMongoId: customer._id,
+                    customerName: customer.name,
+                    date: date,
+                    morningMilk: morning,
+                    eveningMilk: evening,
+                    totalMilk: totalMilk,
+                    rate: rate,
+                    totalAmount: totalMilk * rate
+                };
 
-        const result = await response.json();
+                const saveButton =
+                    document.getElementById("saveRegularMilk");
 
-        if (!response.ok || result.success === false) {
-            throw new Error(result.message || "Record Save Failed");
-        }
+                saveButton.disabled = true;
 
-        alert("Regular Milk Entry सफलतापूर्वक Save हुई!");
+                try {
+                    const response = await fetch(
+                        `${API_URL}/api/record`,
+                        {
+                            method: "POST",
+                            credentials: "include",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(record)
+                        }
+                    );
 
-    } catch (error) {
-        console.error(error);
-        alert(error.message || "Entry Save नहीं हुई।");
-    } finally {
-        saveButton.disabled = false;
-    }
-});
+                    const result = await response.json();
+
+                    if (!response.ok || result.success === false) {
+                        throw new Error(
+                            result.message || "Record Save Failed"
+                        );
+                    }
+
+                    alert("Regular Milk Entry सफलतापूर्वक Save हुई!");
+
+                } catch (error) {
+                    console.error(error);
+
+                    alert(
+                        error.message || "Entry Save नहीं हुई।"
+                    );
+
+                } finally {
+                    saveButton.disabled = false;
+                }
+            });
     });
-    
+
 // INITIAL LOAD
 loadCustomers();

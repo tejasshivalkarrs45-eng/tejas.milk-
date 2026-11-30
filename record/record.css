@@ -1,4 +1,3 @@
-
 /* =========================================
    SHIVALKAR NATURAL DAIRY FARM
    FINAL RECORD DASHBOARD DESIGN
@@ -161,9 +160,9 @@ button {
     justify-content: space-between;
     gap: 15px;
     position: relative;
-  background:
-    linear-gradient(90deg, rgba(255,255,255,.92), rgba(255,255,255,.35)),
-    url("./images/dairy-banner.png") center/cover;
+    background:
+        linear-gradient(90deg, rgba(255,255,255,.92), rgba(255,255,255,.35)),
+        url("./images/dairy-banner.png") center/cover;
 }
 
 .banner-brand {
@@ -500,6 +499,11 @@ button {
 .pending-card {
     background: linear-gradient(135deg, #ffb126, #e77706);
 }
+
+
+
+
+
 
 /* DASHBOARD CONTENT */
 
@@ -980,8 +984,7 @@ td button {
     font-weight: 700;
 }
 
-
-/* CUSTOMER MODAL - PREMIUM POPUP */
+/* CUSTOMER MODAL */
 
 .modal-overlay {
     position: fixed;
@@ -990,11 +993,9 @@ td button {
     background: rgba(3, 20, 45, 0.55);
     backdrop-filter: blur(9px);
     -webkit-backdrop-filter: blur(9px);
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     padding: 15px;
     animation: overlayFadeIn 0.3s ease;
 }
@@ -1010,14 +1011,11 @@ td button {
     border: 1px solid rgba(255,255,255,0.8);
     border-radius: 22px;
     padding: 25px;
-
     box-shadow:
         0 25px 70px rgba(0, 20, 55, 0.30),
         0 0 0 1px rgba(8,117,232,0.08);
-
     max-height: 90vh;
     overflow-y: auto;
-
     animation: popupZoom 0.4s cubic-bezier(.2,.8,.2,1);
 }
 
@@ -1350,6 +1348,7 @@ td button {
         font-size: 17px;
     }
 }
+
 .records-toolbar {
     align-items: center;
 }
@@ -1370,6 +1369,9 @@ td button {
     font-weight: 700;
     cursor: pointer;
 }
+
+
+/* 3/a */
 
 /* =================================
    3D CUSTOMER PROFILE CARD
@@ -1821,6 +1823,7 @@ td button {
         font-size: 14px;
     }
 }
+
 /* PREMIUM 3D PROFILE ACTION BUTTONS */
 
 .profile-actions {
@@ -1886,92 +1889,11 @@ td button {
         transition: none;
     }
 }
-/* UNIQUE ANIMATED NEON PROFILE BORDER */
 
-.customer-profile-card {
-    position: relative;
-    isolation: isolate;
-    border: 2px solid transparent;
-    background:
-        linear-gradient(145deg, #071a35, #102d50) padding-box,
-        conic-gradient(
-            from var(--profile-border-angle, 0deg),
-            #087dff,
-            #35eaff,
-            #ffffff,
-            #087dff,
-            #7b4dff,
-            #087dff
-        ) border-box;
-    animation: profileBorderGlow 4s linear infinite;
-}
+/* 3/b */
 
-@property --profile-border-angle {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: false;
-}
 
-@keyframes profileBorderGlow {
-    to {
-        --profile-border-angle: 360deg;
-    }
-}
-
-.customer-profile-card:hover {
-    box-shadow:
-        0 0 15px rgba(0,180,255,.35),
-        0 0 35px rgba(0,130,255,.25),
-        0 25px 65px rgba(0,0,0,.45);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .customer-profile-card {
-        animation: none;
-    }
-}
-/* PREMIUM 3D BUTTON CLICK EFFECT */
-
-.profile-actions button {
-    position: relative;
-    overflow: hidden;
-    transform-style: preserve-3d;
-    transition: all .25s ease;
-}
-
-.profile-actions button::before {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -80%;
-    width: 45%;
-    height: 200%;
-    background: rgba(255,255,255,.28);
-    transform: rotate(25deg);
-    transition: left .55s ease;
-    pointer-events: none;
-}
-
-.profile-actions button:hover::before {
-    left: 140%;
-}
-
-.profile-actions button:active {
-    transform: translateY(5px) scale(.96);
-    filter: brightness(1.2);
-}
-
-.profile-actions button:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .profile-actions button,
-    .profile-actions button::before {
-        transition: none;
-    }
-}/* MODERN PREMIUM PROFILE TYPOGRAPHY */
+/* MODERN PREMIUM PROFILE TYPOGRAPHY */
 
 /* Brand Name */
 .profile-brand h2 {
@@ -2134,6 +2056,7 @@ td button {
         transition: none;
     }
 }
+
 /* PREMIUM CUSTOMER TABLE HOVER */
 
 #customerTable tbody tr {
@@ -2145,3 +2068,766 @@ td button {
     transform: translateY(-2px);
     box-shadow: 0 5px 12px rgba(15, 40, 80, 0.08);
 }
+
+/* ==========================================
+   SHIVALKAR - TRANSPARENT HOLOGRAPHIC
+   DAILY RECORD GLASS DASHBOARD
+========================================== */
+
+.daily-record-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 8, 28, 0.48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.daily-record-overlay[hidden] {
+    display: none !important;
+}
+
+.daily-record-modal {
+    width: min(1050px, 96vw);
+    max-height: 90vh;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(75, 220, 255, 0.75);
+    border-radius: 22px;
+    background: linear-gradient(
+        135deg,
+        rgba(5, 24, 65, 0.62),
+        rgba(12, 48, 100, 0.48),
+        rgba(20, 15, 75, 0.58)
+    );
+    box-shadow:
+        0 0 20px rgba(0, 195, 255, 0.28),
+        0 0 55px rgba(0, 100, 255, 0.20),
+        inset 0 0 25px rgba(80, 210, 255, 0.10);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: holoPopupEnter 0.4s ease;
+}
+
+@keyframes holoPopupEnter {
+    from {
+        opacity: 0;
+        transform: perspective(1000px) translateY(25px) rotateX(5deg);
+    }
+    to {
+        opacity: 1;
+        transform: perspective(1000px) translateY(0) rotateX(0);
+    }
+}
+
+/* LEFT HOLOGRAPHIC SIDEBAR */
+
+.holo-sidebar {
+    width: 75px;
+    min-width: 75px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 10px;
+    background: rgba(0, 16, 48, 0.45);
+    border-right: 1px solid rgba(60, 210, 255, 0.35);
+}
+
+.holo-brand {
+    color: #65edff;
+    font-size: 35px;
+    text-shadow: 0 0 15px #00d9ff;
+    margin-bottom: 12px;
+}
+
+.holo-nav {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(80, 210, 255, 0.35);
+    border-radius: 12px;
+    color: #a8eaff;
+    background: rgba(15, 75, 130, 0.28);
+    font-size: 21px;
+    transition: .25s ease;
+}
+
+.holo-nav.active,
+.holo-nav:hover {
+    color: white;
+    border-color: #50eaff;
+    background: rgba(0, 170, 255, 0.28);
+    box-shadow: 0 0 16px rgba(0, 210, 255, 0.55);
+}
+
+/* MAIN AREA */
+
+.holo-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+    overflow-y: auto;
+    color: #e8faff;
+}
+
+/* TOP HEADER */
+
+.holo-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(70, 220, 255, 0.35);
+}
+
+.holo-eyebrow {
+    color: #6ceaff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0, 220, 255, 0.7);
+}
+
+.holo-topbar h2 {
+    color: #ffffff;
+    font-size: 27px;
+    margin-top: 8px;
+    text-shadow: 0 0 14px rgba(0, 200, 255, 0.55);
+}
+
+.holo-topbar p {
+    color: #a7dffb;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.holo-topbar button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(100, 225, 255, 0.65);
+    border-radius: 10px;
+    color: #ffffff;
+    background: rgba(0, 130, 210, 0.25);
+    font-size: 25px;
+    transition: .25s;
+}
+
+.holo-topbar button:hover {
+    background: rgba(255, 40, 90, 0.35);
+    box-shadow: 0 0 15px rgba(255, 50, 100, 0.5);
+}
+
+/* DATE PANEL */
+
+.holo-date-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 14px 17px;
+    border: 1px solid rgba(75, 215, 255, 0.48);
+    border-radius: 13px;
+    background: rgba(10, 65, 115, 0.28);
+    box-shadow: inset 0 0 15px rgba(0, 180, 255, 0.08);
+}
+
+.holo-date-panel label {
+    color: #a9edff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.holo-date-panel input {
+    max-width: 190px;
+    padding: 9px 12px;
+    color: #ffffff;
+    border: 1px solid rgba(90, 220, 255, 0.65);
+    border-radius: 9px;
+    outline: none;
+    background: rgba(0, 25, 65, 0.65);
+    color-scheme: dark;
+}
+
+/* DASHBOARD GRID */
+
+.holo-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.holo-card {
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    padding: 22px;
+    border: 1px solid rgba(75, 220, 255, 0.55);
+    border-radius: 17px;
+    background: rgba(12, 65, 115, 0.27);
+    box-shadow:
+        0 0 17px rgba(0, 190, 255, 0.13),
+        inset 0 0 20px rgba(70, 200, 255, 0.07);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    transition: .3s ease;
+}
+
+.holo-card:hover {
+    transform: translateY(-4px);
+    border-color: #67efff;
+    box-shadow:
+        0 0 22px rgba(0, 220, 255, 0.32),
+        inset 0 0 20px rgba(70, 200, 255, 0.12);
+}
+
+.holo-card > span {
+    display: block;
+    color: #a8e8ff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.holo-card > strong {
+    display: block;
+    margin-top: 10px;
+    color: #ffffff;
+    font-size: 31px;
+    text-shadow: 0 0 14px rgba(0, 210, 255, 0.6);
+}
+
+.holo-wide-card h3 {
+    color: #70eaff;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.holo-wide-card p {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    color: #d7f5ff;
+    border-bottom: 1px solid rgba(90, 215, 255, 0.18);
+    font-size: 14px;
+}
+
+.holo-wide-card p strong {
+    color: #ffffff;
+}
+
+.holo-mini-chart,
+.holo-evening-bars {
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    margin-top: 18px;
+}
+
+.holo-mini-chart i,
+.holo-evening-bars i {
+    flex: 1;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, #73f5ff, #087eea);
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.45);
+}
+
+.holo-mini-chart i:nth-child(1),
+.holo-evening-bars i:nth-child(1) { height: 35%; }
+
+.holo-mini-chart i:nth-child(2),
+.holo-evening-bars i:nth-child(2) { height: 65%; }
+
+.holo-mini-chart i:nth-child(3),
+.holo-evening-bars i:nth-child(3) { height: 45%; }
+
+.holo-mini-chart i:nth-child(4),
+.holo-evening-bars i:nth-child(4) { height: 90%; }
+
+.holo-mini-chart i:nth-child(5),
+.holo-evening-bars i:nth-child(5) { height: 58%; }
+
+.holo-mini-chart i:nth-child(6),
+.holo-evening-bars i:nth-child(6) { height: 78%; }
+
+.holo-mini-chart i:nth-child(7) { height: 48%; }
+
+.holo-orbit {
+    width: 55px;
+    height: 55px;
+    margin-top: 17px;
+    border: 1px dashed #63eaff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: holoOrbit 8s linear infinite;
+    box-shadow: 0 0 15px rgba(0, 220, 255, 0.25);
+}
+
+.holo-orbit-core {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border-radius: 50%;
+    background: rgba(0, 150, 230, 0.45);
+    text-shadow: 0 0 10px #55eaff;
+}
+
+@keyframes holoOrbit {
+    to { transform: rotate(360deg); }
+}
+
+/* FOOTER */
+
+.holo-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(75, 220, 255, 0.3);
+    color: #8edfff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+}
+
+.holo-footer span {
+    color: #63ffbd;
+    text-shadow: 0 0 10px rgba(0, 255, 170, 0.7);
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+    .daily-record-overlay {
+        padding: 8px;
+        align-items: center;
+    }
+
+    .daily-record-modal {
+        width: 100%;
+        max-height: 94vh;
+        border-radius: 15px;
+    }
+
+    .holo-sidebar {
+        width: 48px;
+        min-width: 48px;
+        gap: 17px;
+        padding: 18px 5px;
+    }
+
+    .holo-brand {
+        font-size: 25px;
+    }
+
+    .holo-nav {
+        width: 34px;
+        height: 34px;
+        font-size: 17px;
+    }
+
+    .holo-main {
+        padding: 15px 11px;
+    }
+
+    .holo-topbar h2 {
+        font-size: 20px;
+    }
+
+    .holo-eyebrow {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .holo-date-panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .holo-date-panel input {
+        width: 100%;
+        max-width: none;
+    }
+
+    .holo-dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .holo-card {
+        padding: 17px;
+    }
+
+    .holo-card > strong {
+        font-size: 26px;
+    }
+}
+
+/* RECORD SEARCH BAR DESIGN FIX */
+
+.records-toolbar .record-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(30, 64, 175, 0.08);
+}
+
+.records-toolbar .record-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.records-toolbar .record-search span {
+    font-size: 22px;
+    color: #2563eb;
+}
+
+/* RECORD LIST DESIGN FIX */
+
+#recordList .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(30, 64, 175, 0.07);
+}
+
+#recordList table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#recordList th {
+    padding: 15px;
+    background: #eff6ff;
+    color: #1e40af;
+    text-align: left;
+    font-weight: 700;
+}
+
+#recordList td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+#recordList tbody tr:hover {
+    background: #f0f9ff;
+}
+
+#recordList .table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 5px;
+}
+
+/* DAILY RECORD - SEARCH BAR DESIGN */
+
+.daily-record-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 20px 0;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 16px;
+    box-shadow:
+        0 8px 25px rgba(30, 64, 175, 0.10),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+    transition: 0.3s ease;
+}
+
+.daily-record-search:focus-within {
+    border-color: #38bdf8;
+    box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.15),
+        0 8px 25px rgba(37, 99, 235, 0.15);
+}
+
+.daily-record-search span {
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.daily-record-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #172554;
+    font-size: 15px;
+}
+
+.daily-record-search input::placeholder {
+    color: #64748b;
+}
+
+/* DAILY RECORD - CUSTOMER LIST */
+
+#dailyRecordCustomerList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    width: 100%;
+    margin-top: 18px;
+}
+
+.daily-customer-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 75px;
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    box-shadow:
+        0 8px 22px rgba(30, 64, 175, 0.09),
+        inset 0 1px 0 rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.daily-customer-card:hover {
+    transform: translateY(-4px);
+    border-color: #38bdf8;
+    box-shadow:
+        0 12px 28px rgba(37, 99, 235, 0.18),
+        0 0 12px rgba(56, 189, 248, 0.15);
+}
+
+.daily-customer-card > span:first-child {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.daily-customer-card strong {
+    flex: 1;
+    color: #172554;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.daily-customer-card > span:last-child {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 600px) {
+    #dailyRecordCustomerList {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-customer-card {
+        padding: 15px;
+    }
+}
+
+/* =========================================
+   FINAL ALIGNMENT & FUNCTIONAL UI FIXES
+   Added without removing the existing design
+========================================= */
+
+/* Holographic morning graph */
+
+.holo-line-graph {
+    min-height: 82px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background:
+        linear-gradient(180deg, rgba(34, 211, 238, .18), rgba(34, 211, 238, 0)),
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 19px,
+            rgba(34, 211, 238, .12) 20px
+        );
+    border-bottom: 2px solid rgba(34, 211, 238, .55);
+    position: relative;
+    overflow: hidden;
+}
+
+.holo-line-graph::before {
+    content: "";
+    position: absolute;
+    inset: 15px 0 12px;
+    background: none;
+    border-top: 2px solid #22d3ee;
+    transform: skewY(-8deg) translateY(15px);
+    filter: drop-shadow(0 0 5px rgba(34, 211, 238, .8));
+}
+
+/* Dynamically generated regular milk form */
+
+.milk-entry-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 20px;
+    background: #f8fbff;
+    border: 1px solid #cbdcf0;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.milk-entry-form h3 {
+    color: #0753a9;
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.milk-entry-form label {
+    color: #173b68;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.milk-entry-form input,
+.milk-entry-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    color: #102e5b;
+    background: #fff;
+    border: 1px solid #cbdcf0;
+    border-radius: 9px;
+    outline: none;
+}
+
+.milk-entry-form input:focus,
+.milk-entry-form select:focus {
+    border-color: #0875e8;
+    box-shadow: 0 0 0 3px rgba(8, 117, 232, .12);
+}
+
+.milk-entry-form button {
+    min-height: 44px;
+    padding: 10px 16px;
+    color: #fff;
+    background: linear-gradient(135deg, #079b59, #047c4c);
+    border: 0;
+    border-radius: 10px;
+    font-weight: 750;
+}
+
+.milk-entry-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+#customerTable tbody tr td:last-child {
+    white-space: nowrap;
+}
+
+#customerProfileModal[hidden],
+#dailyRecordModal[hidden],
+#customerModal[hidden],
+#notificationPopup[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .milk-entry-form {
+        padding: 14px;
+    }
+
+    #customerTable tbody tr td:last-child {
+        white-space: normal;
+    }
+}
+
+/* MORNING & EVENING STATUS DESIGN */
+
+.milk-status-control {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.slot-status-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.slot-status-card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.slot-status-card p {
+    font-weight: bold;
+    color: #16a34a;
+    margin-bottom: 14px;
+}
+
+.slot-status-card label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.slot-status-card button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 9px;
+    background: #16a34a;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .milk-status-control {
+        grid-template-columns: 1fr;
+    }
+}
+
+.customer-milk-type {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #16a34a;
+    letter-spacing: 0.3px;
+}
+
