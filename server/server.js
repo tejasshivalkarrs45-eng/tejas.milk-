@@ -156,6 +156,135 @@ const supplierSchema = new mongoose.Schema({}, {
 // MongoDB Models
 const Record = mongoose.models.Record ||
     mongoose.model("Record", recordSchema);
+    // =====================================
+// CUSTOMER BILLING SCHEMA
+// =====================================
+// =====================================
+// CUSTOMER BILLING SCHEMA
+// =====================================
+
+const billSchema = new mongoose.Schema({
+
+    billNumber: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    customerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Customer",
+        required: true
+    },
+
+    customerCode: String,
+    customerName: String,
+    customerMobile: String,
+    customerAddress: String,
+
+    billType: {
+        type: String,
+        enum: ["Monthly", "Custom", "Final Settlement"],
+        required: true
+    },
+
+    startDate: {
+        type: Date,
+        required: true
+    },
+
+    endDate: {
+        type: Date,
+        required: true
+    },
+
+    dailyDetails: [{
+        date: Date,
+
+        morning: {
+            quantity: { type: Number, default: 0 },
+            rate: { type: Number, default: 0 },
+            amount: { type: Number, default: 0 },
+            status: String
+        },
+
+        evening: {
+            quantity: { type: Number, default: 0 },
+            rate: { type: Number, default: 0 },
+            amount: { type: Number, default: 0 },
+            status: String
+        },
+
+        extraMilk: {
+            quantity: { type: Number, default: 0 },
+            rate: { type: Number, default: 0 },
+            amount: { type: Number, default: 0 }
+        },
+
+        dailyTotal: { type: Number, default: 0 }
+    }],
+
+    regularMilkAmount: { type: Number, default: 0 },
+    extraMilkAmount: { type: Number, default: 0 },
+    notTakenDeduction: { type: Number, default: 0 },
+
+    totalMilk: { type: Number, default: 0 },
+    netMilkBill: { type: Number, default: 0 },
+
+    deliveryCharges: { type: Number, default: 0 },
+
+    previousBalance: { type: Number, default: 0 },
+
+    payments: [{
+        amount: { type: Number, required: true },
+        paymentDate: { type: Date, default: Date.now },
+        paymentMode: { type: String, default: "Cash" },
+        note: String
+    }],
+
+    paymentReceived: { type: Number, default: 0 },
+
+    advanceBalance: { type: Number, default: 0 },
+
+    finalOutstanding: { type: Number, default: 0 },
+
+    status: {
+        type: String,
+        enum: ["Generated", "Paid", "Partially Paid", "Unpaid", "Closed"],
+        default: "Generated"
+    },
+
+    generatedAt: {
+        type: Date,
+        default: Date.now
+    }
+
+}, {
+    timestamps: true
+});
+
+const Bill = mongoose.models.Bill ||
+    mongoose.model("Bill", billSchema);
+
+// =====================================
+// AUTO COUNTER SCHEMA
+// =====================================
+
+const counterSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    sequence: {
+        type: Number,
+        default: 0
+    }
+});
+
+const Counter = mongoose.models.Counter ||
+    mongoose.model("Counter", counterSchema);
 
 const Supplier = mongoose.models.Supplier ||
     mongoose.model("Supplier", supplierSchema);

@@ -480,6 +480,15 @@
     <span>🌙 Evening Status</span>
     <strong id="profileEveningStatus">Regular</strong>
 </div>
+<div class="profile-detail-item">
+    <span>🌅 Morning Milk</span>
+    <strong id="profileMorningMilk">0 L</strong>
+</div>
+
+<div class="profile-detail-item">
+    <span>🌙 Evening Milk</span>
+    <strong id="profileEveningMilk">0 L</strong>
+</div>
 
         </div>
 
@@ -500,120 +509,219 @@
     </div>
 </div>
 
-<!--
- DAILY RECORD DASHBOARD -->
+
+
+<!-- DAILY RECORD POPUP -->
 <div class="daily-record-overlay" id="dailyRecordModal" hidden>
+   <div class="daily-record-modal w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-100 bg-white shadow-2xl">
 
-    <div class="daily-record-modal">
 
-        <aside class="holo-sidebar">
-            <div class="holo-brand">✦</div>
-            <div class="holo-nav active">▦</div>
-            <div class="holo-nav">◈</div>
-            <div class="holo-nav">◉</div>
-            <div class="holo-nav">⌁</div>
-        </aside>
 
-        <main class="holo-main">
+<!-- CUSTOMER HEADER -->
+<header class="daily-record-header"
+    style="
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px;
+        border-radius: 20px 20px 0 0;
+        background: linear-gradient(135deg, #064e3b, #047857, #15803d);
+        color: white;
+    ">
 
-            <header class="holo-topbar">
+    <div class="daily-customer-heading">
 
-                <div>
-                    <span class="holo-eyebrow">
-                        SHIVALKAR NATURAL DAIRY FARM
-                    </span>
+        <span style="
+            display: inline-block;
+            padding: 6px 12px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 30px;
+            background: rgba(255,255,255,0.12);
+            color: #d1fae5;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        ">
+            🐃 SHIVALKAR NATURAL DAIRY FARM
+        </span>
 
-                    <h2 id="dailyCustomerName">Customer Name</h2>
-                    <p id="dailyCustomerId">Customer ID: -</p>
-                </div>
+        <h2 id="dailyCustomerName"
+            style="margin-top: 14px; font-size: 26px; font-weight: 800; color: white;">
+            Customer Name
+        </h2>
 
-                <button type="button" id="closeDailyRecordModal">×</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px;">
 
-            </header>
+            <p id="dailyCustomerId"
+                style="margin:0; padding:7px 12px; border-radius:30px; background:rgba(255,255,255,0.16); color:white; font-size:12px; font-weight:700;">
+                Customer ID: -
+            </p>
 
-            <section class="holo-date-panel">
-                <label for="dailyRecordDate">📅 Select Date</label>
-                <input type="date" id="dailyRecordDate">
-            </section>
-            <section class="milk-status-control">
+            <small style="color:#d1fae5; font-size:12px;">
+                Milk Start Date:
+                <strong id="dailyCustomerStartDate" style="color:white;">-</strong>
+            </small>
 
-    <div class="slot-status-card">
-        <h3>🌅 Morning Status</h3>
-        <p id="dailyMorningStatus">Regular</p>
-
-        <label>
-            <input type="checkbox" id="morningWhatsAppCheck">
-            Resume के बाद WhatsApp खोलें
-        </label>
-
-        <button type="button" id="morningResumeButton">
-            Resume Morning
-        </button>
+        </div>
     </div>
 
-    <div class="slot-status-card">
-        <h3>🌙 Evening Status</h3>
-        <p id="dailyEveningStatus">Regular</p>
+    <button type="button" id="closeDailyRecordModal"
+        aria-label="Close">×</button>
 
-        <label>
-            <input type="checkbox" id="eveningWhatsAppCheck">
-            Resume के बाद WhatsApp खोलें
-        </label>
+</header>
 
-        <button type="button" id="eveningResumeButton">
-            Resume Evening
-        </button>
-    </div>
+        <!-- DATE SELECTOR -->
+        <section class="daily-date-row flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">          <label for="dailyRecordDate">📅 Select Date</label>
+<input type="date" id="dailyRecordDate" class="rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">        </section>
 
-</section>
+        <!-- MILK SUMMARY -->
+<section class="daily-summary-row grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <section class="daily-summary-row grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-md">
+    <span class="text-sm font-semibold text-emerald-700">Total Milk</span>
+    <strong id="dailyTotalMilk" class="mt-2 block text-3xl font-extrabold text-emerald-800">0 L</strong>
+</div>
 
-            <section class="holo-dashboard-grid">
+           <div class="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-md">
+    <span class="text-sm font-semibold text-amber-700">Total Amount</span>
+    <strong id="dailyTotalAmount" class="mt-2 block text-3xl font-extrabold text-amber-800">₹0</strong>
+</div>
+        </section>
 
-                <article class="holo-card holo-total-card">
-                    <span>Total Milk</span>
-                    <strong id="dailyTotalMilk">0 L</strong>
+        <!-- FOUR RECORD TABS -->
+        <section class="daily-view-section">
 
-                    <div class="holo-mini-chart">
-                        <i></i><i></i><i></i><i></i>
-                        <i></i><i></i><i></i>
-                    </div>
-                </article>
+          <div class="daily-view-buttons flex flex-wrap gap-2 rounded-2xl bg-slate-100 p-2">
 
-                <article class="holo-card holo-amount-card">
-                    <span>Total Amount</span>
-                    <strong id="dailyTotalAmount">₹0</strong>
+                <button type="button"
+                    id="dailyShowRegular"
+                    class="active"
+                  class="rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-800">
+                    🥛 Regular Milk
+                </button>
 
-                    <div class="holo-orbit">
-                        <div class="holo-orbit-core">₹</div>
-                    </div>
-                </article>
+                <button type="button"
+                    id="dailyShowExtra"
+                    class="rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-800">
+                    ➕ Extra Milk
+                </button>
 
-                <article class="holo-card holo-wide-card">
+                <button type="button"
+                    id="dailyShowNotTaken"
+                    class="rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-800">
+                    🚫 Not Taken
+                </button>
+
+                <button type="button"
+                    id="dailyShowHistory"
+                    class="rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:bg-emerald-100 hover:text-emerald-800">
+                    📅 History
+                </button>
+
+            </div>
+
+            <!-- REGULAR MILK -->
+           <div id="dailyRegularPanel"
+            class="daily-details-panel grid grid-cols-1 gap-4 md:grid-cols-2">
+
+                <div class="daily-detail-row rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm">
                     <h3>🌅 Morning Milk</h3>
                     <div id="dailyMorningDetails">Loading...</div>
-                    <div class="holo-line-graph"></div>
-                </article>
+                </div>
 
-                <article class="holo-card holo-wide-card">
-                    <h3>🌆 Evening Milk</h3>
+<div class="daily-detail-row rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm">                    <h3>🌙 Evening Milk</h3>
                     <div id="dailyEveningDetails">Loading...</div>
+                </div>
 
-                    <div class="holo-evening-bars">
-                        <i></i><i></i><i></i>
-                        <i></i><i></i><i></i>
-                    </div>
-                </article>
+            </div>
 
-            </section>
+            <!-- EXTRA MILK -->
+            <div id="dailyExtraPanel"
+                class="daily-details-panel" hidden>
 
-            <footer class="holo-footer">
-                SHIVALKAR NATURAL DAIRY FARM
-                <span>● SYSTEM ACTIVE</span>
-            </footer>
+                <h3>🥛 Extra Milk History</h3>
 
-        </main>
+                <div id="dailyExtraDetails">
+                    Extra Milk History Loading...
+                </div>
+
+            </div>
+
+            <!-- NOT TAKEN -->
+            <div id="dailyNotTakenPanel"
+                class="daily-details-panel" hidden>
+
+                <h3>🚫 Milk Not Taken History</h3>
+
+                <div id="dailyNotTakenDetails">
+                    Not Taken History Loading...
+                </div>
+
+            </div>
+
+            <!-- CUSTOMER HISTORY -->
+            <div id="dailyHistoryPanel"
+                class="daily-details-panel" hidden>
+
+                <h3>📅 Customer Record History</h3>
+
+                <div id="dailyHistoryDetails">
+                    Customer History Loading...
+                </div>
+
+            </div>
+
+        </section>
+        
+        
+
+        <!-- MORNING / EVENING STATUS -->
+        <section class="daily-status-row grid grid-cols-1 gap-4 md:grid-cols-2">
+
+            <div class="daily-status-item">
+                <div>
+                    <span>🌅 Morning</span>
+                    <strong id="dailyMorningStatus">Regular</strong>
+                </div>
+
+                <label>
+                    <input type="checkbox" id="morningWhatsAppCheck">
+                    WhatsApp
+                </label>
+
+                <button type="button" id="morningResumeButton">
+                    Resume Morning
+                </button>
+            </div>
+
+            <div class="daily-status-item">
+                <div>
+                    <span>🌙 Evening</span>
+                    <strong id="dailyEveningStatus">Regular</strong>
+                </div>
+
+                <label>
+                    <input type="checkbox" id="eveningWhatsAppCheck">
+                    WhatsApp
+                </label>
+
+                <button type="button" id="eveningResumeButton">
+                    Resume Evening
+                </button>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="daily-record-footer flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-emerald-100 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-600">
+            SHIVALKAR NATURAL DAIRY FARM
+            <span>● SYSTEM ACTIVE</span>
+        </footer>
+
     </div>
 </div>
+
 
 <script>
 if ("serviceWorker" in navigator) {

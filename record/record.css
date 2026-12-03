@@ -2127,38 +2127,6 @@ td button {
 
 /* LEFT HOLOGRAPHIC SIDEBAR */
 
-.holo-sidebar {
-    width: 75px;
-    min-width: 75px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 22px;
-    padding: 24px 10px;
-    background: rgba(0, 16, 48, 0.45);
-    border-right: 1px solid rgba(60, 210, 255, 0.35);
-}
-
-.holo-brand {
-    color: #65edff;
-    font-size: 35px;
-    text-shadow: 0 0 15px #00d9ff;
-    margin-bottom: 12px;
-}
-
-.holo-nav {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(80, 210, 255, 0.35);
-    border-radius: 12px;
-    color: #a8eaff;
-    background: rgba(15, 75, 130, 0.28);
-    font-size: 21px;
-    transition: .25s ease;
-}
 
 .holo-nav.active,
 .holo-nav:hover {
@@ -2170,13 +2138,8 @@ td button {
 
 /* MAIN AREA */
 
-.holo-main {
-    flex: 1;
-    min-width: 0;
-    padding: 25px;
-    overflow-y: auto;
-    color: #e8faff;
-}
+
+
 
 /* TOP HEADER */
 
@@ -2831,3 +2794,819 @@ td button {
     letter-spacing: 0.3px;
 }
 
+
+/* =========================================
+   SHIVALKAR DAIRY - TAILWIND DAILY POPUP
+   SUPPORT CSS
+========================================= */
+
+/* POPUP VISIBILITY */
+.daily-record-overlay[hidden],
+.daily-record-modal [hidden] {
+    display: none !important;
+}
+
+/* POPUP OVERLAY */
+.daily-record-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(6, 30, 18, 0.68);
+    backdrop-filter: blur(8px);
+}
+
+/* POPUP SCROLL AND ANIMATION */
+.daily-record-modal {
+    box-sizing: border-box;
+    animation: dailyPopupOpen 0.3s ease;
+    scrollbar-width: thin;
+    scrollbar-color: #a7d9b5 transparent;
+}
+
+.daily-record-modal *,
+.daily-record-modal *::before,
+.daily-record-modal *::after {
+    box-sizing: border-box;
+}
+
+.daily-record-modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.daily-record-modal::-webkit-scrollbar-thumb {
+    background: #a7d9b5;
+    border-radius: 10px;
+}
+
+@keyframes dailyPopupOpen {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* CLOSE BUTTON */
+.daily-record-header > button {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #e8f6ec;
+    color: #16834a;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.daily-record-header > button:hover {
+    background: #16834a;
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+/* DATE INPUT */
+.daily-date-row input {
+    max-width: 170px;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #d5e9da;
+    border-radius: 10px;
+    background: #fff;
+    color: #245438;
+    font-weight: 600;
+    outline: none;
+}
+
+.daily-date-row input:focus {
+    border-color: #16834a;
+    box-shadow: 0 0 0 3px rgba(22, 131, 74, 0.12);
+}
+
+/* SUMMARY CARDS */
+/* SUMMARY CARD HOVER */
+.daily-summary-row > div:hover {
+    transform: translateY(-3px);
+}
+
+.daily-summary-row > div:hover {
+    transform: translateY(-3px);
+}
+
+/* SUMMARY CARD HOVER */
+.daily-summary-row > div:hover {
+    transform: translateY(-3px);
+}
+
+/* SUMMARY CARD HOVER */
+.daily-summary-row > div:hover {
+    transform: translateY(-3px);
+}
+
+
+
+
+
+/* DETAIL PANELS */
+.daily-record-modal .daily-details-panel {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #edf3ee;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(30, 80, 45, 0.045);
+}
+
+.daily-details-panel > h3 {
+    margin: 0 0 12px;
+    color: #176b3c;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+
+
+
+
+.daily-detail-row h3 {
+    margin: 0 0 9px;
+    color: #267648;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.daily-detail-row p,
+.daily-extra-history-item p {
+    margin: 5px 0;
+    color: #617267;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.daily-detail-row strong,
+.daily-extra-history-item strong {
+    color: #176b3c;
+}
+
+/* EXTRA / HISTORY ITEMS */
+.daily-extra-history-item {
+    margin: 10px 0;
+    padding: 14px;
+    border: 1px solid #e6f0e8;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f2faf4, #fff);
+    box-shadow: 0 4px 13px rgba(25, 90, 45, 0.05);
+}
+
+.daily-extra-history-item > strong {
+    color: #167340;
+    font-size: 14px;
+}
+
+/* MORNING / EVENING STATUS */
+
+
+.daily-status-item {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e5f0e7;
+    border-radius: 15px;
+    background: #f5faf6;
+    box-shadow: 0 4px 13px rgba(25, 90, 45, 0.045);
+}
+
+.daily-status-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.daily-status-item strong {
+    color: #16834a;
+    font-size: 14px;
+}
+
+.daily-status-item label {
+    display: block;
+    margin: 10px 0;
+    font-size: 12px;
+}
+
+.daily-status-item button {
+    width: 100%;
+    min-height: 38px;
+    padding: 9px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #218c50, #126b3a);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.daily-status-item button:hover {
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+.daily-record-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e7f0e9;
+    color: #8a9b8f;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.daily-record-footer span {
+    color: #16834a;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+    .daily-record-overlay {
+        padding: 8px;
+    }
+
+    .daily-date-row input {
+        max-width: 145px;
+        font-size: 12px;
+    }
+
+    .daily-summary-row > div {
+        min-height: 80px;
+        padding: 13px;
+    }
+
+    .daily-summary-row strong {
+        font-size: 19px;
+    }
+
+   
+   
+    .daily-status-item {
+        padding: 10px;
+    }
+}
+
+/* DAILY POPUP - FINAL LAYOUT CORRECTION */
+
+.daily-record-modal {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #ffffff;
+    max-height: 92vh;
+}
+
+.daily-record-modal > header,
+.daily-record-modal > section,
+.daily-record-modal > footer {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+}
+
+@media (max-width: 600px) {
+    .daily-record-modal {
+        width: 100% !important;
+        max-height: 94vh !important;
+    }
+}
+
+/* =================================
+   DAILY POPUP - RESPONSIVE LAYOUT
+================================= */
+
+.daily-record-modal {
+    width: min(100%, 1000px) !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    margin: auto;
+}
+
+/* Date selector */
+.daily-date-row {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+/* Summary - two columns */
+.daily-summary-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+}
+
+/* Four tabs */
+.daily-view-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+}
+
+/* Regular morning/evening details */
+#dailyRegularPanel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Other panels */
+.daily-record-modal .daily-details-panel[hidden] {
+    display: none !important;
+}
+
+/* Morning/evening status */
+
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .daily-record-modal {
+        width: 100% !important;
+        max-height: 95vh !important;
+    }
+
+    .daily-summary-row,
+    #dailyRegularPanel,
+   
+    .daily-view-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .daily-date-row {
+        flex-wrap: wrap;
+    }
+}/* PREMIUM DAILY RECORD TABS */
+
+.daily-view-buttons button {
+    border: 1px solid #d1e7d8;
+    border-radius: 12px;
+    background: #f0fdf4;
+    color: #267348;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.daily-view-buttons button:hover {
+    background: #dcfce7;
+    border-color: #86c99e;
+    transform: translateY(-2px);
+}
+
+.daily-view-buttons button.active {
+    background: linear-gradient(135deg, #16834a, #075d35);
+    color: #ffffff;
+    border-color: #16834a;
+    box-shadow: 0 5px 14px rgba(22, 131, 74, 0.22);
+}
+/* PROFESSIONAL MILK DETAIL CARDS */
+
+.daily-detail-row {
+    padding: 18px 14px;
+    border: none !important;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #ffffff, #f7fbf8);
+    box-shadow: 0 6px 20px rgba(20, 70, 40, 0.06);
+}
+
+.daily-detail-row h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #176b3c;
+    margin-bottom: 14px;
+}
+/* PROFESSIONAL MILK DETAILS TEXT */
+
+.daily-detail-row p {
+    color: #647568;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 7px 0;
+}
+
+.daily-detail-row strong {
+    color: #176b3c;
+    font-weight: 750;
+}/* PROFESSIONAL STATUS CARDS */
+
+.daily-status-item {
+    border: none !important;
+    border-radius: 16px;
+    background: #f7fbf8;
+    padding: 16px;
+    box-shadow: 0 5px 18px rgba(20, 70, 40, 0.06);
+}
+
+.daily-status-item strong {
+    color: #16834a;
+    font-size: 15px;
+    font-weight: 800;
+}
+/* COMPACT STATUS SECTION */
+
+.daily-status-row {
+    margin-top: 12px;
+    gap: 12px;
+}
+
+.daily-status-item {
+    padding: 12px;
+    box-shadow: none;
+}
+
+.daily-status-item > div {
+    gap: 4px;
+}
+
+.daily-status-item label {
+    margin: 7px 0;
+}/* PROFESSIONAL DAILY POPUP FOOTER */
+
+.daily-record-footer {
+    margin-top: 12px;
+    padding: 12px 16px;
+    font-size: 10px;
+    letter-spacing: 0.7px;
+    color: #718579;
+}
+
+.daily-record-footer span {
+    color: #16834a;
+    font-weight: 800;
+}
+/* PREMIUM DAILY RECORD HEADER */
+.daily-record-header {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    background: linear-gradient(135deg, #022c22, #047857, #16a34a) !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding: 25px 20px !important;
+}
+
+/* Dairy Brand Name */
+.daily-record-header .daily-customer-heading > span {
+    display: inline-block !important;
+    margin: 0 auto 12px !important;
+    color: #fef08a !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.5px !important;
+    text-align: center !important;
+}
+
+/* Customer Name */
+.daily-record-header #dailyCustomerName {
+    color: #ffffff !important;
+    font-size: 27px !important;
+    font-weight: 900 !important;
+    margin: 12px 0 !important;
+    text-align: center !important;
+}
+
+/* Customer Details */
+.daily-record-header .daily-customer-heading {
+    width: 100% !important;
+    text-align: center !important;
+}
+
+/* Close Button */
+.daily-record-header #closeDailyRecordModal {
+    position: absolute !important;
+    top: 12px !important;
+    right: 14px !important;
+}
+/* CUSTOMER DETAILS LEFT ALIGNMENT */
+.daily-record-header .daily-customer-heading {
+    width: 100% !important;
+    text-align: center  !important;
+    align-items: flex-start !important;
+  
+}
+
+.daily-record-header #dailyCustomerName {
+    text-align: left !important;
+}
+
+.daily-record-header .daily-customer-heading > div {
+    justify-content: flex-start !important;
+}
+/* DAIRY BRAND CENTER + CUSTOMER DETAILS LEFT */
+.daily-record-header {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    align-items: start !important;
+}
+
+.daily-record-header .daily-customer-heading {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    text-align: left !important;
+}
+
+.daily-record-header .daily-customer-heading > span {
+    display: block !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.daily-record-header #dailyCustomerName {
+    text-align: left !important;
+}
+
+.daily-record-header .daily-customer-heading > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+}
+/* PREMIUM CUSTOMER NAME */
+.daily-record-header #dailyCustomerName {
+    font-size: 28px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.4px !important;
+    color: #ffffff !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+    margin: 14px 0 12px !important;
+}
+/* PREMIUM CUSTOMER ID & START DATE */
+.daily-record-header #dailyCustomerId {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: 12px !important;
+    padding: 9px 14px !important;
+    color: #ecfdf5 !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+}
+
+.daily-record-header .daily-customer-heading small {
+    display: inline-block !important;
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-radius: 12px !important;
+    padding: 9px 14px !important;
+    color: #d1fae5 !important;
+    font-weight: 600 !important;
+}
+/* PREMIUM DAILY SUMMARY */
+.daily-record-modal .daily-record-date,
+.daily-record-modal .daily-summary {
+    border-radius: 16px !important;
+    box-shadow: 0 4px 15px rgba(6, 78, 59, 0.10) !important;
+}
+
+/* PREMIUM DAILY RECORD TABS */
+.daily-view-buttons button {
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    transition: all 0.3s ease !important;
+}
+
+.daily-view-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(4, 120, 87, 0.18);
+}
+
+.daily-view-buttons button.active {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+}
+/* PREMIUM MORNING & EVENING MILK CARDS */
+.daily-record-modal .daily-milk-card {
+    background: linear-gradient(145deg, #ffffff, #ecfdf5) !important;
+    border: 1px solid #bbf7d0 !important;
+    border-radius: 18px !important;
+    padding: 20px !important;
+    box-shadow: 0 6px 18px rgba(6, 78, 59, 0.08) !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+.daily-record-modal .daily-milk-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(6, 78, 59, 0.14) !important;
+}
+/* PREMIUM MORNING & EVENING STATUS */
+.daily-record-modal .daily-status-item {
+    background: linear-gradient(135deg, #ecfdf5, #ffffff) !important;
+    border: 1px solid #a7f3d0 !important;
+    border-radius: 18px !important;
+    padding: 20px !important;
+    box-shadow: 0 6px 18px rgba(6, 78, 59, 0.08) !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+/* Status Label */
+.daily-status-item strong {
+    color: #047857 !important;
+    font-weight: 800 !important;
+}
+
+/* Resume Buttons */
+.daily-status-item #morningResumeButton,
+.daily-status-item #eveningResumeButton {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 11px 18px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    transition: all 0.25s ease !important;
+}
+
+.daily-status-item #morningResumeButton:hover,
+.daily-status-item #eveningResumeButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(4, 120, 87, 0.25);
+}/* PREMIUM WHATSAPP CHECKBOX */
+.daily-status-item label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 9px 14px !important;
+    border-radius: 12px !important;
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+}
+
+.daily-status-item label input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    accent-color: #16a34a !important;
+    cursor: pointer !important;
+}
+/* PREMIUM DAILY RECORD FOOTER */
+.daily-record-modal .daily-record-footer {
+    background: linear-gradient(135deg, #022c22, #047857) !important;
+    color: #ecfdf5 !important;
+    border-top: 1px solid #34d399 !important;
+    border-radius: 0 0 18px 18px !important;
+    padding: 16px 22px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 -4px 15px rgba(6, 78, 59, 0.08) !important;
+}
+
+.daily-record-modal .daily-record-footer span {
+    color: #bbf7d0 !important;
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+}
+.daily-record-modal .daily-details-panel {
+    height: 300px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+/* DAILY RECORD POPUP - RESPONSIVE FIX */
+
+.daily-record-overlay {
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.daily-record-modal {
+    width: min(1050px, calc(100vw - 24px));
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.daily-record-modal .holo-main {
+    min-width: 0;
+    flex: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.daily-record-modal * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 650px) {
+    .daily-record-overlay {
+        padding: 8px;
+        align-items: center;
+    }
+
+    .daily-record-modal {
+        width: calc(100vw - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 16px;
+    }
+
+    .daily-record-modal .holo-main {
+        padding: 14px 10px;
+    }
+
+    .daily-record-modal .daily-record-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 380px) {
+    .daily-record-modal .holo-main {
+        padding: 10px 7px;
+    }
+}
+/* COMPACT MILK & AMOUNT SUMMARY BOXES */
+.daily-record-modal .daily-summary-row {
+    gap: 10px;
+}
+
+.daily-record-modal .daily-summary-row > div {
+    padding: 12px 16px !important;
+    border-radius: 14px;
+}
+
+.daily-record-modal .daily-summary-row > div span {
+    font-size: 13px;
+}
+
+.daily-record-modal .daily-summary-row > div strong {
+    font-size: 22px !important;
+    margin-top: 4px !important;
+}
+/* DAILY RECORD - COMPACT RESPONSIVE SUMMARY */
+
+.daily-record-modal .daily-summary-row {
+    display: block !important;
+    width: 100%;
+    margin: 10px 0;
+}
+
+.daily-record-modal .daily-summary-row > .daily-summary-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.daily-record-modal .daily-summary-row > .daily-summary-row > div {
+    min-width: 0;
+    min-height: 85px;
+    padding: 12px 16px !important;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+.daily-record-modal .daily-summary-row span {
+    font-size: 13px !important;
+}
+
+.daily-record-modal .daily-summary-row strong {
+    font-size: 23px !important;
+    margin-top: 5px !important;
+    overflow-wrap: anywhere;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+    .daily-record-modal .daily-summary-row > .daily-summary-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .daily-record-modal .daily-summary-row > .daily-summary-row > div {
+        min-height: 65px;
+        padding: 5px 7px !important;
+    }
+
+    .daily-record-modal .daily-summary-row strong {
+        font-size: 10px !important;
+    }
+}.daily-record-modal .daily-summary-row > div {
+    min-height: 55px !important;
+    height: 65px !important;
+    padding: 8px 14px !important;
+}

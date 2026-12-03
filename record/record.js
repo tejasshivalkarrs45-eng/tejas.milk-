@@ -214,6 +214,10 @@ document.getElementById("eveningWhatsAppCheck").closest("label").hidden = !eveni
 
         document.getElementById("dailyCustomerId").textContent =
             "Customer ID: " + (customer.customerId || "-");
+            document.getElementById("dailyCustomerStartDate").textContent =
+    customer.milkStartDate
+        ? new Date(customer.milkStartDate).toLocaleDateString("en-IN")
+        : "-";
 
         // TODAY'S DATE
         const today = new Date();
@@ -252,9 +256,13 @@ async function loadDailyCustomerRecords() {
 
     const morningBox = document.getElementById("dailyMorningDetails");
     const eveningBox = document.getElementById("dailyEveningDetails");
+    const extraBox = document.getElementById("dailyExtraDetails");
+    const notTakenBox = document.getElementById("dailyNotTakenDetails");
 
-    morningBox.innerHTML = "Loading...";
-    eveningBox.innerHTML = "Loading...";
+    morningBox.textContent = "Loading...";
+    eveningBox.textContent = "Loading...";
+    extraBox.textContent = "Loading...";
+    notTakenBox.textContent = "Loading...";
 
     try {
         const response = await fetch(`${API_URL}/api/record`, {
@@ -274,18 +282,38 @@ async function loadDailyCustomerRecords() {
                 ? result.data
                 : [];
 
-        const customerRecords = records.filter(record =>
-            String(record.customerMongoId) === String(selectedDailyCustomer._id) &&
+        const allCustomerRecords = records.filter(record =>
+            String(record.customerMongoId) ===
+            String(selectedDailyCustomer._id)
+        );
+
+        // REGULAR RECORDS - SELECTED DATE
+        const regularRecords = allCustomerRecords.filter(record =>
+            record.entryType === "regular" &&
             String(record.date || "").slice(0, 10) === date
         );
 
+        // EXTRA RECORDS - ALL DATES
+        const extraRecords = allCustomerRecords
+            .filter(record => record.entryType === "extra")
+            .sort((a, b) =>
+                String(b.date || "").localeCompare(String(a.date || ""))
+            );
+
+        // NOT TAKEN RECORDS - ALL DATES
+        const notTakenRecords = allCustomerRecords
+            .filter(record => record.entryType === "notTaken")
+            .sort((a, b) =>
+                String(b.date || "").localeCompare(String(a.date || ""))
+            );
+
         let morning = 0;
         let evening = 0;
-        let totalAmount = 0;
         let morningAmount = 0;
         let eveningAmount = 0;
+        let regularAmount = 0;
 
-        customerRecords.forEach(record => {
+        regularRecords.forEach(record => {
             const rate = Number(record.rate) || 0;
             const m = Number(record.morningMilk) || 0;
             const e = Number(record.eveningMilk) || 0;
@@ -296,33 +324,191 @@ async function loadDailyCustomerRecords() {
             morningAmount += m * rate;
             eveningAmount += e * rate;
 
-            totalAmount += Number(record.totalAmount) ||
+            regularAmount += Number(record.totalAmount) ||
                 ((m + e) * rate);
         });
 
+        // EXTRA MILK TOTAL FOR SELECTED DATE
+        const selectedDateExtra = extraRecords.filter(record =>
+            String(record.date || "").slice(0, 10) === date
+        );
+
+        let extraTodayMilk = 0;
+        let extraTodayAmount = 0;
+
+        selectedDateExtra.forEach(record => {
+            extraTodayMilk += Number(record.extraMilkQuantity) ||
+                ((Number(record.extraMorningMilk) || 0) +
+                 (Number(record.extraEveningMilk) || 0));
+
+            extraTodayAmount += Number(record.extraMilkAmount) || 0;
+        });
+
+        // MORNING DETAILS
         morningBox.innerHTML = `
             <p>Regular Milk: <strong>${morning.toFixed(2)} L</strong></p>
             <p>Amount: <strong>₹${morningAmount.toFixed(2)}</strong></p>
         `;
 
+        // EVENING DETAILS
         eveningBox.innerHTML = `
             <p>Regular Milk: <strong>${evening.toFixed(2)} L</strong></p>
             <p>Amount: <strong>₹${eveningAmount.toFixed(2)}</strong></p>
         `;
 
+        // EXTRA MILK HISTORY
+        if (extraRecords.length === 0) {
+            extraBox.innerHTML =
+                "<p>अभी कोई Extra Milk Entry नहीं है।</p>";
+        } else {
+            extraBox.innerHTML = extraRecords.map(record => {
+                const m = Number(record.extraMorningMilk) || 0;
+                const e = Number(record.extraEveningMilk) || 0;
+                const quantity = Number(record.extraMilkQuantity) || (m + e);
+                const amount = Number(record.extraMilkAmount) || 0;
+
+                const formattedDate = record.date
+                    ? new Date(record.date).toLocaleDateString("en-IN")
+                    : "-";
+
+                return `
+                    <div class="daily-extra-history-item">
+                        <strong>${formattedDate}</strong>
+                        <p>🌅 Morning: ${m.toFixed(2)} L</p>
+                        <p>🌙 Evening: ${e.toFixed(2)} L</p>
+                        <p>Total: <strong>${quantity.toFixed(2)} L</strong></p>
+                        <p>Amount: <strong>₹${amount.toFixed(2)}</strong></p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // NOT TAKEN HISTORY
+        if (notTakenRecords.length === 0) {
+            notTakenBox.innerHTML =
+                "<p>अभी कोई Not Taken Record नहीं है।</p>";
+        } else {
+            notTakenBox.innerHTML = notTakenRecords.map(record => {
+
+                const formattedDate = record.date
+                    ? new Date(record.date).toLocaleDateString("en-IN")
+                    : "-";
+
+                return `
+                    <div class="daily-extra-history-item">
+                        <strong>📅 ${formattedDate}</strong>
+                        <p>
+                            🌅 Morning:
+                            <strong>
+                                ${record.notTakenMorning ? "❌ Not Taken" : "✅ Regular"}
+                            </strong>
+                        </p>
+                        <p>
+                            🌙 Evening:
+                            <strong>
+                                ${record.notTakenEvening ? "❌ Not Taken" : "✅ Regular"}
+                            </strong>
+                        </p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // DAILY TOTAL
         document.getElementById("dailyTotalMilk").textContent =
-            (morning + evening).toFixed(2) + " L";
 
         document.getElementById("dailyTotalAmount").textContent =
-            "₹" + totalAmount.toFixed(2);
+            "₹" + (regularAmount + extraTodayAmount).toFixed(2);
 
     } catch (error) {
         console.error("DAILY RECORD ERROR:", error);
 
         morningBox.textContent = "Record Load नहीं हुआ।";
         eveningBox.textContent = "Record Load नहीं हुआ।";
+        extraBox.textContent = "Extra History Load नहीं हुई।";
+        notTakenBox.textContent = "Not Taken History Load नहीं हुई।";
     }
 }
+
+
+// REGULAR / EXTRA / NOT TAKEN / HISTORY VIEW BUTTONS
+
+const dailyRegularPanel = document.getElementById("dailyRegularPanel");
+const dailyExtraPanel = document.getElementById("dailyExtraPanel");
+const dailyNotTakenPanel = document.getElementById("dailyNotTakenPanel");
+const dailyHistoryPanel = document.getElementById("dailyHistoryPanel");
+
+const dailyTabButtons = [
+    "dailyShowRegular",
+    "dailyShowExtra",
+    "dailyShowNotTaken",
+    "dailyShowHistory"
+];
+
+function showDailyTab(tabName) {
+    const panels = {
+        regular: dailyRegularPanel,
+        extra: dailyExtraPanel,
+        notTaken: dailyNotTakenPanel,
+        history: dailyHistoryPanel
+    };
+
+    const activeButton = {
+        regular: "dailyShowRegular",
+        extra: "dailyShowExtra",
+        notTaken: "dailyShowNotTaken",
+        history: "dailyShowHistory"
+    };
+
+    Object.values(panels).forEach(panel => {
+        panel.hidden = true;
+        panel.classList.remove("tab-enter");
+    });
+
+    dailyTabButtons.forEach(id => {
+        document.getElementById(id)?.classList.remove("active");
+    });
+
+    const selectedPanel = panels[tabName];
+
+    if (selectedPanel) {
+        selectedPanel.hidden = false;
+
+        selectedPanel.animate(
+            [
+                {
+                    opacity: 0,
+                    transform: "translateX(35px)"
+                },
+                {
+                    opacity: 1,
+                    transform: "translateX(0)"
+                }
+            ],
+            {
+                duration: 400,
+                easing: "ease-out"
+            }
+        );
+    }
+
+    document.getElementById(activeButton[tabName])
+        ?.classList.add("active");
+}
+
+// Tab click events
+document.getElementById("dailyShowRegular")
+    ?.addEventListener("click", () => showDailyTab("regular"));
+
+document.getElementById("dailyShowExtra")
+    ?.addEventListener("click", () => showDailyTab("extra"));
+
+document.getElementById("dailyShowNotTaken")
+    ?.addEventListener("click", () => showDailyTab("notTaken"));
+
+document.getElementById("dailyShowHistory")
+    ?.addEventListener("click", () => showDailyTab("history"));
+
 
 // CHANGE DATE
 document.getElementById("dailyRecordDate")
@@ -787,5 +973,388 @@ document.querySelector('[data-category="regular"]')
             });
     });
 
+
+
+// =====================================
+// EXTRA MILK ENTRY FORM
+// =====================================
+
+document.querySelector('[data-category="extra"]')
+    .addEventListener("click", () => {
+
+        const milkEntryArea = document.getElementById("milkEntryArea");
+
+        if (customerData.length === 0) {
+            milkEntryArea.innerHTML =
+                "<p>पहले Add Customer से Customer सेव करें।</p>";
+            return;
+        }
+
+        milkEntryArea.innerHTML = `
+            <div class="milk-entry-form">
+                <h3>🥛 Extra Milk Entry</h3>
+
+                <label>Customer Name</label>
+                <select id="extraCustomer" required>
+                    <option value="">Select Customer</option>
+                    ${customerData.map(c => `
+                        <option value="${c._id}">
+                            ${c.name} (${c.customerId || "-"})
+                        </option>
+                    `).join("")}
+                </select>
+
+                <p>Customer ID: <strong id="extraCustomerId">-</strong></p>
+
+                <label>Date</label>
+                <input type="date" id="extraDate" required>
+
+                <label>Morning Extra Milk (Litre)</label>
+                <input type="number" id="extraMorning"
+                    min="0" step="0.01" value="0">
+
+                <label>Evening Extra Milk (Litre)</label>
+                <input type="number" id="extraEvening"
+                    min="0" step="0.01" value="0">
+
+                <label>Rate Type</label>
+                <select id="extraRateType">
+                    <option value="customer">Customer Rate</option>
+                    <option value="custom">Custom Rate</option>
+                </select>
+
+                <div id="customRateArea" style="display:none;">
+                    <label>Custom Rate (₹ per Litre)</label>
+                    <input type="number" id="extraCustomRate"
+                        min="0.01" step="0.01">
+                </div>
+
+                <p>Total Extra Milk:
+                    <strong id="extraTotalQuantity">0 L</strong>
+                </p>
+
+                <p>Selected Rate:
+                    <strong id="extraRateDisplay">₹0.00</strong>
+                </p>
+
+                <p>Total Amount:
+                    <strong id="extraAmountDisplay">₹0.00</strong>
+                </p>
+
+                <button type="button" id="saveExtraMilk">
+                    Save Extra Entry
+                </button>
+            </div>
+        `;
+
+        const now = new Date();
+
+        document.getElementById("extraDate").value = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const customerSelect =
+            document.getElementById("extraCustomer");
+
+        const rateType =
+            document.getElementById("extraRateType");
+
+        const customRateArea =
+            document.getElementById("customRateArea");
+
+        function calculateExtraMilk() {
+
+            const customer = customerData.find(
+                c => c._id === customerSelect.value
+            );
+
+            const morning =
+                Number(document.getElementById("extraMorning").value) || 0;
+
+            const evening =
+                Number(document.getElementById("extraEvening").value) || 0;
+
+            const total = morning + evening;
+
+            const rate = rateType.value === "customer"
+                ? Number(customer?.rate) || 0
+                : Number(document.getElementById("extraCustomRate").value) || 0;
+
+            document.getElementById("extraCustomerId").textContent =
+                customer?.customerId || "-";
+
+            document.getElementById("extraTotalQuantity").textContent =
+                total.toFixed(2) + " L";
+
+            document.getElementById("extraRateDisplay").textContent =
+                "₹" + rate.toFixed(2);
+
+            document.getElementById("extraAmountDisplay").textContent =
+                "₹" + (total * rate).toFixed(2);
+        }
+
+        rateType.addEventListener("change", () => {
+            customRateArea.style.display =
+                rateType.value === "custom" ? "block" : "none";
+
+            calculateExtraMilk();
+        });
+
+        customerSelect.addEventListener("change", calculateExtraMilk);
+
+        document.getElementById("extraMorning")
+            .addEventListener("input", calculateExtraMilk);
+
+        document.getElementById("extraEvening")
+            .addEventListener("input", calculateExtraMilk);
+
+        document.getElementById("extraCustomRate")
+            .addEventListener("input", calculateExtraMilk);
+
+        // SAVE EXTRA MILK ENTRY
+        document.getElementById("saveExtraMilk")
+            .addEventListener("click", async () => {
+
+                const customer = customerData.find(
+                    c => c._id === customerSelect.value
+                );
+
+                const date =
+                    document.getElementById("extraDate").value;
+
+                const morning =
+                    Number(document.getElementById("extraMorning").value) || 0;
+
+                const evening =
+                    Number(document.getElementById("extraEvening").value) || 0;
+
+                const quantity = morning + evening;
+
+                const selectedRateType = rateType.value;
+
+                const rate = selectedRateType === "customer"
+                    ? Number(customer?.rate) || 0
+                    : Number(document.getElementById("extraCustomRate").value) || 0;
+
+                if (!customer) {
+                    alert("पहले Customer चुनें।");
+                    return;
+                }
+
+                if (!date || quantity <= 0 || rate <= 0) {
+                    alert("Date, कम से कम एक समय की Quantity और सही Rate भरें।");
+                    return;
+                }
+
+                const record = {
+                    entryType: "extra",
+                    customerId: customer.customerId,
+                    customerMongoId: customer._id,
+                    customerName: customer.name,
+                    date: date,
+
+                    extraMorningMilk: morning,
+                    extraEveningMilk: evening,
+                    extraMilkQuantity: quantity,
+
+                    extraMilkRateType: selectedRateType,
+                    extraMilkRate: rate,
+                    extraMilkAmount: quantity * rate
+                };
+
+                const saveButton =
+                    document.getElementById("saveExtraMilk");
+
+                saveButton.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        `${API_URL}/api/record`,
+                        {
+                            method: "POST",
+                            credentials: "include",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(record)
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || result.success === false) {
+                        throw new Error(
+                            result.message || "Extra Entry Save Failed"
+                        );
+                    }
+
+                    alert("Extra Milk Entry सफलतापूर्वक Save हुई!");
+
+                    document.getElementById("extraMorning").value = "0";
+                    document.getElementById("extraEvening").value = "0";
+                    document.getElementById("extraCustomRate").value = "";
+
+                    calculateExtraMilk();
+
+                } catch (error) {
+                    console.error(error);
+                    alert(error.message || "Extra Entry Save नहीं हुई।");
+
+                } finally {
+                    saveButton.disabled = false;
+                }
+            });
+    });
+
+
+
+
 // INITIAL LOAD
 loadCustomers();
+
+
+// NOT TAKEN MILK ENTRY
+const notTakenButton = document.querySelector('[data-category="notTaken"]');
+
+if (notTakenButton) {
+    notTakenButton.addEventListener("click", () => {
+
+        const milkEntryArea = document.getElementById("milkEntryArea");
+
+        if (customerData.length === 0) {
+            milkEntryArea.innerHTML =
+                "<p>पहले Add Customer से Customer सेव करें।</p>";
+            return;
+        }
+
+        milkEntryArea.innerHTML = `
+            <div class="milk-entry-form">
+                <h3>🚫 Milk Not Taken Entry</h3>
+
+                <label>Customer Name</label>
+                <select id="notTakenCustomer" required>
+                    <option value="">Select Customer</option>
+                    ${customerData.map(c => `
+                        <option value="${c._id}">
+                            ${c.name} (${c.customerId || "-"})
+                        </option>
+                    `).join("")}
+                </select>
+
+                <p>Customer ID: <strong id="notTakenCustomerId">-</strong></p>
+
+                <label>Date</label>
+                <input type="date" id="notTakenDate" required>
+
+                <label>
+                    <input type="checkbox" id="notTakenMorning">
+                    Morning Milk Not Taken
+                </label>
+
+                <label>
+                    <input type="checkbox" id="notTakenEvening">
+                    Evening Milk Not Taken
+                </label>
+
+                <button type="button" id="saveNotTaken">
+                    Save Not Taken Entry
+                </button>
+            </div>
+        `;
+
+        const now = new Date();
+
+        document.getElementById("notTakenDate").value = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const customerSelect =
+            document.getElementById("notTakenCustomer");
+
+        customerSelect.addEventListener("change", () => {
+            const customer = customerData.find(
+                c => c._id === customerSelect.value
+            );
+
+            document.getElementById("notTakenCustomerId").textContent =
+                customer?.customerId || "-";
+        });
+
+        document.getElementById("saveNotTaken")
+            .addEventListener("click", async () => {
+
+                const customer = customerData.find(
+                    c => c._id === customerSelect.value
+                );
+
+                const date =
+                    document.getElementById("notTakenDate").value;
+
+                const morning =
+                    document.getElementById("notTakenMorning").checked;
+
+                const evening =
+                    document.getElementById("notTakenEvening").checked;
+
+                if (!customer) {
+                    alert("पहले Customer चुनें।");
+                    return;
+                }
+
+                if (!date || (!morning && !evening)) {
+                    alert("Date चुनें और Morning या Evening में से कम से कम एक चुनें।");
+                    return;
+                }
+
+                const record = {
+                    entryType: "notTaken",
+                    customerId: customer.customerId,
+                    customerMongoId: customer._id,
+                    customerName: customer.name,
+                    date: date,
+                    notTakenMorning: morning,
+                    notTakenEvening: evening
+                };
+
+                const saveButton =
+                    document.getElementById("saveNotTaken");
+
+                saveButton.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        `${API_URL}/api/record`,
+                        {
+                            method: "POST",
+                            credentials: "include",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(record)
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || result.success === false) {
+                        throw new Error(
+                            result.message || "Record Save Failed"
+                        );
+                    }
+
+                    alert("Not Taken Entry सफलतापूर्वक Save हुई!");
+
+                } catch (error) {
+                    console.error(error);
+                    alert(error.message || "Entry Save नहीं हुई।");
+
+                } finally {
+                    saveButton.disabled = false;
+                }
+            });
+    });
+}
