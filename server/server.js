@@ -1509,7 +1509,7 @@ app.post("/api/record", requireDashboard, async (req, res) => {
     }
 });
 
- // DELETE MILK STATUS HISTORY
+ // DELETE MILK STATUS / EXTRA MILK HISTORY
 app.delete("/api/record/:id", requireDashboard, async (req, res) => {
     try {
         const historyRecord = await Record.findById(req.params.id);
@@ -1521,18 +1521,27 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
             });
         }
 
-        // केवल Milk Status History Delete होगी
+        // EXTRA MILK HISTORY DELETE
+        if (historyRecord.entryType === "extra") {
+            await Record.findByIdAndDelete(historyRecord._id);
+
+            return res.json({
+                success: true,
+                message: "Extra Milk History Delete हो गई।"
+            });
+        }
+
+        // केवल Milk Status History के लिए आगे का Recalculate
         if (historyRecord.entryType !== "notTaken") {
             return res.status(400).json({
                 success: false,
-                message: "केवल Milk Status History Delete कर सकते हैं।"
+                message: "यह History Record Delete नहीं कर सकते।"
             });
         }
 
         const customerMongoId = historyRecord.customerMongoId;
         const date = historyRecord.date;
 
-        // Customer खोजें
         const customer = await Customer.findById(customerMongoId);
 
         if (!customer) {
@@ -1542,10 +1551,8 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
             });
         }
 
-        // History Delete करें
         await Record.findByIdAndDelete(historyRecord._id);
 
-        // उसी दिन का Regular Record खोजें
         const regularRecord = await Record.findOne({
             customerMongoId: String(customer._id),
             date: date,
@@ -1553,21 +1560,16 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
         });
 
         if (regularRecord) {
-
-            // Customer की मूल मात्रा से शुरुआत
             let morningMilk = Number(customer.morningMilk) || 0;
             let eveningMilk = Number(customer.eveningMilk) || 0;
 
-            // बाकी Status History प्राप्त करें
             const remainingHistory = await Record.find({
                 customerMongoId: String(customer._id),
                 date: date,
                 entryType: "notTaken"
             }).sort({ createdAt: 1, _id: 1 });
 
-            // बची हुई History के अनुसार मात्रा फिर से लागू करें
             for (const item of remainingHistory) {
-
                 if (item.morningStatus) {
                     morningMilk =
                         item.morningStatus === "Reduced Milk"
@@ -1587,12 +1589,8 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
 
             regularRecord.morningMilk = morningMilk;
             regularRecord.eveningMilk = eveningMilk;
-
-            regularRecord.totalMilk =
-                morningMilk + eveningMilk;
-
-            regularRecord.totalAmount =
-                regularRecord.totalMilk * rate;
+            regularRecord.totalMilk = morningMilk + eveningMilk;
+            regularRecord.totalAmount = regularRecord.totalMilk * rate;
 
             await regularRecord.save();
         }
@@ -1603,11 +1601,11 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
         });
 
     } catch (err) {
-        console.error("Delete Milk Status Error:", err);
+        console.error("Delete Milk / History Error:", err);
 
         res.status(500).json({
             success: false,
-            message: "Milk Status Delete नहीं हो सका।"
+            message: "History Delete नहीं हो सकी।"
         });
     }
 });
