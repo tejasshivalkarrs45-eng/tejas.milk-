@@ -371,22 +371,54 @@ async function loadDailyCustomerRecords() {
                     ? new Date(record.date).toLocaleDateString("en-IN")
                     : "-";
 
-                return `
-                    <div class="daily-extra-history-item">
-                        <strong>${formattedDate}</strong>
-                        <p>🌅 Morning: ${m.toFixed(2)} L</p>
-                        <p>🌙 Evening: ${e.toFixed(2)} L</p>
-                        <p>Total: <strong>${quantity.toFixed(2)} L</strong></p>
-                        <p>Amount: <strong>₹${amount.toFixed(2)}</strong></p>
-                    </div>
-                `;
+                
+return `
+    <div class="daily-extra-history-item">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:8px;
+        ">
+            <strong>📅 ${formattedDate}</strong>
+
+            <button
+                type="button"
+                class="delete-milk-status-btn"
+                data-record-id="${record._id}"
+                title="Delete Milk Status"
+                style="
+                    padding:3px 8px;
+                    font-size:12px;
+                    border:none;
+                    border-radius:6px;
+                    background:#fee2e2;
+                    color:#dc2626;
+                    cursor:pointer;
+                "
+            >🗑 Delete</button>
+        </div>
+
+        <p>🌅 Morning:
+            <strong>${morningText}</strong>
+        </p>
+
+        <p>🌙 Evening:
+            <strong>${eveningText}</strong>
+        </p>
+
+    </div>
+`;
+
             }).join("");
         }
 
-        // NOT TAKEN HISTORY
+
+        // MILK STATUS HISTORY
         if (notTakenRecords.length === 0) {
             notTakenBox.innerHTML =
-                "<p>अभी कोई Not Taken Record नहीं है।</p>";
+                "<p>अभी कोई Milk Status Record नहीं है।</p>";
         } else {
             notTakenBox.innerHTML = notTakenRecords.map(record => {
 
@@ -394,31 +426,56 @@ async function loadDailyCustomerRecords() {
                     ? new Date(record.date).toLocaleDateString("en-IN")
                     : "-";
 
+                const getStatusText = (status, notTaken, quantity) => {
+                    if (status === "Reduced Milk") {
+                        return `🥛 Reduced Milk (${Number(quantity || 0).toFixed(2)} L)`;
+                    }
+
+                    if (status) {
+                        return status;
+                    }
+
+                    return notTaken ? "Not Taken" : "Regular";
+                };
+
+                const morningText = getStatusText(
+                    record.morningStatus,
+                    record.notTakenMorning,
+                    record.morningReducedQuantity
+                );
+
+                const eveningText = getStatusText(
+                    record.eveningStatus,
+                    record.notTakenEvening,
+                    record.eveningReducedQuantity
+                );
+
                 return `
                     <div class="daily-extra-history-item">
                         <strong>📅 ${formattedDate}</strong>
-                        <p>
-                            🌅 Morning:
-                            <strong>
-                                ${record.notTakenMorning ? "❌ Not Taken" : "✅ Regular"}
-                            </strong>
+
+                        <p>🌅 Morning:
+                            <strong>${morningText}</strong>
                         </p>
-                        <p>
-                            🌙 Evening:
-                            <strong>
-                                ${record.notTakenEvening ? "❌ Not Taken" : "✅ Regular"}
-                            </strong>
+
+                        <p>🌙 Evening:
+                            <strong>${eveningText}</strong>
                         </p>
                     </div>
                 `;
             }).join("");
         }
 
-        // DAILY TOTAL
-        document.getElementById("dailyTotalMilk").textContent =
+// DAILY TOTAL
+const totalMilkToday = morning + evening + extraTodayMilk;
 
-        document.getElementById("dailyTotalAmount").textContent =
-            "₹" + (regularAmount + extraTodayAmount).toFixed(2);
+const totalAmountToday = regularAmount + extraTodayAmount;
+
+document.getElementById("dailyTotalMilk").textContent =
+    totalMilkToday.toFixed(2) + " L";
+
+document.getElementById("dailyTotalAmount").textContent =
+    "₹" + totalAmountToday.toFixed(2);
 
     } catch (error) {
         console.error("DAILY RECORD ERROR:", error);
@@ -509,6 +566,60 @@ document.getElementById("dailyShowNotTaken")
 document.getElementById("dailyShowHistory")
     ?.addEventListener("click", () => showDailyTab("history"));
 
+
+ // DELETE MILK STATUS ENTRY
+document.getElementById("dailyNotTakenDetails")
+    .addEventListener("click", async function (event) {
+
+        const deleteButton = event.target.closest(
+            ".delete-milk-status-btn"
+        );
+
+        if (!deleteButton) return;
+
+        const recordId = deleteButton.dataset.recordId;
+
+        if (!recordId) return;
+
+        const confirmDelete = confirm(
+            "क्या आप इस Milk Status Entry को Delete करना चाहते हैं?"
+        );
+
+        if (!confirmDelete) return;
+
+        deleteButton.disabled = true;
+
+        try {
+            const response = await fetch(
+                `${API_URL}/api/record/${encodeURIComponent(recordId)}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message || "Milk Status Delete नहीं हुआ।"
+                );
+            }
+
+            alert("Milk Status Entry Delete हो गई!");
+
+            await loadDailyCustomerRecords();
+
+        } catch (error) {
+            console.error("MILK STATUS DELETE ERROR:", error);
+
+            alert(
+                error.message || "Entry Delete करने में समस्या आई।"
+            );
+
+            deleteButton.disabled = false;
+        }
+    });
 
 // CHANGE DATE
 document.getElementById("dailyRecordDate")
@@ -959,6 +1070,13 @@ document.querySelector('[data-category="regular"]')
                     }
 
                     alert("Regular Milk Entry सफलतापूर्वक Save हुई!");
+                    // AUTO UPDATE DAILY RECORD POPUP
+if (
+    selectedDailyCustomer &&
+    String(selectedDailyCustomer._id) === String(customer._id)
+) {
+    await loadDailyCustomerRecords();
+}
 
                 } catch (error) {
                     console.error(error);
@@ -1215,7 +1333,8 @@ document.querySelector('[data-category="extra"]')
 loadCustomers();
 
 
-// NOT TAKEN MILK ENTRY
+
+ // NOT TAKEN / MILK STATUS ENTRY
 const notTakenButton = document.querySelector('[data-category="notTaken"]');
 
 if (notTakenButton) {
@@ -1231,7 +1350,7 @@ if (notTakenButton) {
 
         milkEntryArea.innerHTML = `
             <div class="milk-entry-form">
-                <h3>🚫 Milk Not Taken Entry</h3>
+                <h3>🥛 Milk Status Management</h3>
 
                 <label>Customer Name</label>
                 <select id="notTakenCustomer" required>
@@ -1248,18 +1367,44 @@ if (notTakenButton) {
                 <label>Date</label>
                 <input type="date" id="notTakenDate" required>
 
-                <label>
-                    <input type="checkbox" id="notTakenMorning">
-                    Morning Milk Not Taken
-                </label>
+                <hr>
 
-                <label>
-                    <input type="checkbox" id="notTakenEvening">
-                    Evening Milk Not Taken
-                </label>
+                <h4>🌅 Morning Milk Status</h4>
+
+                <select id="notTakenMorningStatus">
+                    <option value="">No Change</option>
+                    <option value="Leave">Leave</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Not Taken">Not Taken</option>
+                    <option value="Reduced Milk">Reduced Milk</option>
+                </select>
+
+                <div id="morningReducedArea" hidden>
+                    <label>Morning Actual Milk (Litre)</label>
+                    <input type="number" id="morningReducedQuantity"
+                        min="0" step="0.01">
+                </div>
+
+                <hr>
+
+                <h4>🌙 Evening Milk Status</h4>
+
+                <select id="notTakenEveningStatus">
+                    <option value="">No Change</option>
+                    <option value="Leave">Leave</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Not Taken">Not Taken</option>
+                    <option value="Reduced Milk">Reduced Milk</option>
+                </select>
+
+                <div id="eveningReducedArea" hidden>
+                    <label>Evening Actual Milk (Litre)</label>
+                    <input type="number" id="eveningReducedQuantity"
+                        min="0" step="0.01">
+                </div>
 
                 <button type="button" id="saveNotTaken">
-                    Save Not Taken Entry
+                    Save Milk Status
                 </button>
             </div>
         `;
@@ -1275,6 +1420,13 @@ if (notTakenButton) {
         const customerSelect =
             document.getElementById("notTakenCustomer");
 
+        const morningStatus =
+            document.getElementById("notTakenMorningStatus");
+
+        const eveningStatus =
+            document.getElementById("notTakenEveningStatus");
+
+        // CUSTOMER ID
         customerSelect.addEventListener("change", () => {
             const customer = customerData.find(
                 c => c._id === customerSelect.value
@@ -1282,79 +1434,164 @@ if (notTakenButton) {
 
             document.getElementById("notTakenCustomerId").textContent =
                 customer?.customerId || "-";
+
+            document.getElementById("morningReducedQuantity").value =
+                Number(customer?.morningMilk) || 0;
+
+            document.getElementById("eveningReducedQuantity").value =
+                Number(customer?.eveningMilk) || 0;
         });
 
-        document.getElementById("saveNotTaken")
-            .addEventListener("click", async () => {
+        // SHOW REDUCED QUANTITY
+        morningStatus.addEventListener("change", () => {
+            document.getElementById("morningReducedArea").hidden =
+                morningStatus.value !== "Reduced Milk";
+        });
 
-                const customer = customerData.find(
-                    c => c._id === customerSelect.value
-                );
+        eveningStatus.addEventListener("change", () => {
+            document.getElementById("eveningReducedArea").hidden =
+                eveningStatus.value !== "Reduced Milk";
+        });
 
-                const date =
-                    document.getElementById("notTakenDate").value;
 
-                const morning =
-                    document.getElementById("notTakenMorning").checked;
 
-                const evening =
-                    document.getElementById("notTakenEvening").checked;
+// SAVE STATUS
+document.getElementById("saveNotTaken")
+.addEventListener("click", async () => {
 
-                if (!customer) {
-                    alert("पहले Customer चुनें।");
-                    return;
-                }
+    const saveButton = document.getElementById("saveNotTaken");
 
-                if (!date || (!morning && !evening)) {
-                    alert("Date चुनें और Morning या Evening में से कम से कम एक चुनें।");
-                    return;
-                }
+    // Duplicate Save रोकें
+    if (saveButton.disabled) return;
 
-                const record = {
-                    entryType: "notTaken",
-                    customerId: customer.customerId,
-                    customerMongoId: customer._id,
-                    customerName: customer.name,
-                    date: date,
-                    notTakenMorning: morning,
-                    notTakenEvening: evening
-                };
+    const customer = customerData.find(
+        c => c._id === customerSelect.value
+    );
 
-                const saveButton =
-                    document.getElementById("saveNotTaken");
+    const date = document.getElementById("notTakenDate").value;
+    const morning = morningStatus.value;
+    const evening = eveningStatus.value;
 
-                saveButton.disabled = true;
+    const morningQuantity = Number(
+        document.getElementById("morningReducedQuantity").value
+    );
 
-                try {
-                    const response = await fetch(
-                        `${API_URL}/api/record`,
-                        {
-                            method: "POST",
-                            credentials: "include",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify(record)
-                        }
-                    );
+    const eveningQuantity = Number(
+        document.getElementById("eveningReducedQuantity").value
+    );
 
-                    const result = await response.json();
+    if (!customer) {
+        alert("पहले Customer चुनें।");
+        return;
+    }
 
-                    if (!response.ok || result.success === false) {
-                        throw new Error(
-                            result.message || "Record Save Failed"
-                        );
-                    }
+    if (!date || (!morning && !evening)) {
+        alert("Date चुनें और Morning या Evening Status चुनें।");
+        return;
+    }
 
-                    alert("Not Taken Entry सफलतापूर्वक Save हुई!");
+    if (
+        morning === "Reduced Milk" &&
+        (
+            !Number.isFinite(morningQuantity) ||
+            morningQuantity < 0 ||
+            morningQuantity >= Number(customer.morningMilk)
+        )
+    ) {
+        alert("Morning Reduced Milk की मात्रा निर्धारित मात्रा से कम भरें।");
+        return;
+    }
 
-                } catch (error) {
-                    console.error(error);
-                    alert(error.message || "Entry Save नहीं हुई।");
+    if (
+        evening === "Reduced Milk" &&
+        (
+            !Number.isFinite(eveningQuantity) ||
+            eveningQuantity < 0 ||
+            eveningQuantity >= Number(customer.eveningMilk)
+        )
+    ) {
+        alert("Evening Reduced Milk की मात्रा निर्धारित मात्रा से कम भरें।");
+        return;
+    }
 
-                } finally {
-                    saveButton.disabled = false;
-                }
-            });
+    const record = {
+        entryType: "notTaken",
+        customerId: customer.customerId,
+        customerMongoId: customer._id,
+        customerName: customer.name,
+        date: date,
+
+        morningStatus: morning,
+        eveningStatus: evening,
+
+        morningReducedQuantity:
+            morning === "Reduced Milk" ? morningQuantity : 0,
+
+        eveningReducedQuantity:
+            evening === "Reduced Milk" ? eveningQuantity : 0,
+
+        notTakenMorning:
+            ["Leave", "Absent", "Not Taken"].includes(morning),
+
+        notTakenEvening:
+            ["Leave", "Absent", "Not Taken"].includes(evening)
+    };
+
+    saveButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/api/record`,
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(record)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(
+                result.message || "Record Save Failed"
+            );
+        }
+
+        alert("Milk Status सफलतापूर्वक Save हुआ!");
+
+        // FORM RESET
+        customerSelect.value = "";
+        document.getElementById("notTakenDate").value =
+            new Date().toLocaleDateString("en-CA");
+
+        morningStatus.value = "";
+        eveningStatus.value = "";
+
+        document.getElementById("morningReducedQuantity").value = "";
+        document.getElementById("eveningReducedQuantity").value = "";
+
+        // Reduced Milk Quantity Boxes Hide
+        document.getElementById("morningReducedArea").hidden = true;
+        document.getElementById("eveningReducedArea").hidden = true;
+       
+        if (
+            selectedDailyCustomer &&
+            String(selectedDailyCustomer._id) === String(customer._id)
+        ) {
+            await loadDailyCustomerRecords();
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message || "Entry Save नहीं हुई।");
+
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
     });
 }
