@@ -372,6 +372,7 @@ async function loadDailyCustomerRecords() {
                     : "-";
 
                 
+
 return `
     <div class="daily-extra-history-item">
 
@@ -391,6 +392,7 @@ return `
 
     </div>
 `;
+
             }).join("");
         }
 
