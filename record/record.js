@@ -375,42 +375,22 @@ async function loadDailyCustomerRecords() {
 return `
     <div class="daily-extra-history-item">
 
-        <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:8px;
-        ">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <strong>📅 ${formattedDate}</strong>
 
             <button
                 type="button"
                 class="delete-milk-status-btn"
                 data-record-id="${record._id}"
-                title="Delete Milk Status"
-                style="
-                    padding:3px 8px;
-                    font-size:12px;
-                    border:none;
-                    border-radius:6px;
-                    background:#fee2e2;
-                    color:#dc2626;
-                    cursor:pointer;
-                "
+                style="padding:3px 8px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;"
             >🗑 Delete</button>
         </div>
 
-        <p>🌅 Morning:
-            <strong>${morningText}</strong>
-        </p>
-
-        <p>🌙 Evening:
-            <strong>${eveningText}</strong>
-        </p>
+        <p>🌅 Morning: <strong>${morningText}</strong></p>
+        <p>🌙 Evening: <strong>${eveningText}</strong></p>
 
     </div>
 `;
-
             }).join("");
         }
 
