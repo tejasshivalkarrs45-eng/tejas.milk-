@@ -106,6 +106,7 @@ async function loadCustomers() {
         showCustomers(visibleCustomers);
         showDailyRecordCustomers(customerData);
         updateSummary();
+        showBillCustomers();
 
     } catch (error) {
         console.error(error);
@@ -371,30 +372,78 @@ async function loadDailyCustomerRecords() {
                     ? new Date(record.date).toLocaleDateString("en-IN")
                     : "-";
 
-                
+                return `
+                    <div class="daily-extra-history-item">
 
-return `
-    <div class="daily-extra-history-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <strong>📅 ${formattedDate}</strong>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong>📅 ${formattedDate}</strong>
+                            <button
+                                type="button"
+                                class="delete-milk-status-btn"
+                                data-record-id="${record._id}"
+                                style="padding:3px 8px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;"
+                            >🗑 Delete</button>
+                        </div>
 
-            <button
-                type="button"
-                class="delete-milk-status-btn"
-                data-record-id="${record._id}"
-                style="padding:3px 8px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;"
-            >🗑 Delete</button>
-        </div>
+                        <p>🌅 Morning: <strong>${m.toFixed(2)} L</strong></p>
+                        <p>🌙 Evening: <strong>${e.toFixed(2)} L</strong></p>
+                        <p>🥛 Total: <strong>${quantity.toFixed(2)} L</strong></p>
+                        <p>💰 Amount: <strong>₹${amount.toFixed(2)}</strong></p>
 
-        <p>🌅 Morning: <strong>${morningText}</strong></p>
-        <p>🌙 Evening: <strong>${eveningText}</strong></p>
-
-    </div>
-`;
-
+                    </div>
+                `;
             }).join("");
         }
+
+ // DELETE EXTRA MILK HISTORY
+extraBox.addEventListener("click", async function (event) {
+
+    const deleteButton = event.target.closest(
+        ".delete-milk-status-btn"
+    );
+
+    if (!deleteButton) return;
+
+    event.stopPropagation();
+
+    const recordId = deleteButton.dataset.recordId;
+    if (!recordId) return;
+
+    if (!confirm("क्या आप इस Extra Milk Entry को Delete करना चाहते हैं?")) {
+        return;
+    }
+
+    deleteButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/api/record/${encodeURIComponent(recordId)}`,
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || "Extra Milk Delete नहीं हुआ।");
+        }
+
+        alert("Extra Milk Entry Delete हो गई!");
+
+        await loadDailyCustomerRecords();
+
+    } catch (error) {
+        console.error("EXTRA MILK DELETE ERROR:", error);
+        alert(error.message || "Delete करने में समस्या आई।");
+        deleteButton.disabled = false;
+    }
+});
+
+         
+
 
 
         // MILK STATUS HISTORY
@@ -432,19 +481,27 @@ return `
                     record.eveningReducedQuantity
                 );
 
-                return `
-                    <div class="daily-extra-history-item">
-                        <strong>📅 ${formattedDate}</strong>
+               
+return `
+    <div class="daily-extra-history-item">
 
-                        <p>🌅 Morning:
-                            <strong>${morningText}</strong>
-                        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>📅 ${formattedDate}</strong>
 
-                        <p>🌙 Evening:
-                            <strong>${eveningText}</strong>
-                        </p>
-                    </div>
-                `;
+            <button
+                type="button"
+                class="delete-milk-status-btn"
+                data-record-id="${record._id}"
+                style="padding:3px 8px; font-size:12px; border:none; border-radius:6px; background:#fee2e2; color:#dc2626; cursor:pointer;"
+            >🗑 Delete</button>
+        </div>
+
+        <p>🌅 Morning: <strong>${morningText}</strong></p>
+        <p>🌙 Evening: <strong>${eveningText}</strong></p>
+
+    </div>
+`;
+
             }).join("");
         }
 
@@ -549,7 +606,8 @@ document.getElementById("dailyShowHistory")
     ?.addEventListener("click", () => showDailyTab("history"));
 
 
- // DELETE MILK STATUS ENTRY
+ 
+ // DELETE MILK / HISTORY ENTRY
 document.getElementById("dailyNotTakenDetails")
     .addEventListener("click", async function (event) {
 
@@ -564,7 +622,7 @@ document.getElementById("dailyNotTakenDetails")
         if (!recordId) return;
 
         const confirmDelete = confirm(
-            "क्या आप इस Milk Status Entry को Delete करना चाहते हैं?"
+            "क्या आप इस Milk / Extra Milk History Entry को Delete करना चाहते हैं?"
         );
 
         if (!confirmDelete) return;
@@ -584,16 +642,16 @@ document.getElementById("dailyNotTakenDetails")
 
             if (!response.ok || result.success === false) {
                 throw new Error(
-                    result.message || "Milk Status Delete नहीं हुआ।"
+                    result.message || "Record Delete नहीं हुआ।"
                 );
             }
 
-            alert("Milk Status Entry Delete हो गई!");
+            alert("History Entry Delete हो गई!");
 
             await loadDailyCustomerRecords();
 
         } catch (error) {
-            console.error("MILK STATUS DELETE ERROR:", error);
+            console.error("MILK / HISTORY DELETE ERROR:", error);
 
             alert(
                 error.message || "Entry Delete करने में समस्या आई।"
@@ -1577,3 +1635,469 @@ document.getElementById("saveNotTaken")
 
     });
 }
+
+
+/* =====================================
+   CUSTOMER BILL SYSTEM - GLASS POPUP
+===================================== */
+
+const billContent = document.getElementById("billContent");
+const billModal = document.getElementById("billModal");
+const billFormContent = document.getElementById("billFormContent");
+const billViewModal = document.getElementById("billViewModal");
+const billViewContent = document.getElementById("billViewContent");
+
+function showBillForm(customerId = "") {
+    const today = new Date();
+
+    const currentMonth = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0")
+    ].join("-");
+
+    billFormContent.innerHTML = `
+        <div class="bill-form">
+
+            <h3>🧾 Generate Customer Bill</h3>
+
+            <label>Customer Name</label>
+
+            <select id="billCustomer" required>
+                <option value="">Select Customer</option>
+
+                ${customerData.map(customer => `
+                    <option value="${customer._id}"
+                        ${String(customer._id) === String(customerId) ? "selected" : ""}>
+                        ${customer.name} (${customer.customerId || "-"})
+                    </option>
+                `).join("")}
+            </select>
+
+            <label>Bill Type</label>
+
+            <select id="billType">
+                <option value="current">Current Bill</option>
+                <option value="total">Total Bill (Previous Balance Included)</option>
+            </select>
+
+            <label>Select Billing Month</label>
+
+            <input
+                type="month"
+                id="billMonth"
+                value="${currentMonth}"
+                required
+            >
+
+            <button type="button" id="generateBillButton">
+                Generate Bill
+            </button>
+
+            <div id="generatedBill"></div>
+
+        </div>
+    `;
+
+    billModal.hidden = false;
+}
+
+// CUSTOMER LIST IN BILL TAB
+function showBillCustomers() {
+    if (!billContent) return;
+
+    if (customerData.length === 0) {
+        billContent.innerHTML = "<p>पहले Customer Add करें।</p>";
+        return;
+    }
+
+    billContent.innerHTML = `
+        <div class="bill-customer-list">
+
+            ${customerData.map(customer => `
+                <div class="bill-customer-card">
+
+                    <div>
+                        <strong>${customer.name}</strong>
+                        <p>Customer ID: ${customer.customerId || "-"}</p>
+                        <p>Rate: ₹${Number(customer.rate || 0).toFixed(2)} / L</p>
+                    </div>
+
+                    <button type="button"
+                        class="open-customer-bill"
+                        data-customer-id="${customer._id}">
+                        Generate Bill
+                    </button>
+
+                </div>
+            `).join("")}
+
+        </div>
+    `;
+}
+
+// CUSTOMER BILL BUTTON CLICK
+billContent?.addEventListener("click", function(event) {
+    const button = event.target.closest(".open-customer-bill");
+
+    if (!button) return;
+
+    showBillForm(button.dataset.customerId);
+});
+
+// CLOSE BILL POPUP
+document.getElementById("closeBillModal")
+    ?.addEventListener("click", function() {
+        billModal.hidden = true;
+    });
+    // CLOSE GENERATED BILL
+document.getElementById("closeBillView")
+    ?.addEventListener("click", function () {
+        billViewModal.hidden = true;
+    });
+
+// CLOSE BILL ON BACKGROUND CLICK
+billViewModal?.addEventListener("click", function (event) {
+    if (event.target === this) {
+        billViewModal.hidden = true;
+    }
+});
+
+// CLOSE ON BACKGROUND CLICK
+billModal?.addEventListener("click", function(event) {
+    if (event.target === this) {
+        billModal.hidden = true;
+    }
+});
+
+// INITIAL BILL CUSTOMER LIST
+function loadBillCustomers() {
+    showBillCustomers();
+}
+
+
+/* =====================================
+   GENERATE CUSTOMER BILL - CALCULATION
+===================================== */
+
+
+document.addEventListener("click", async function (event) {
+
+    // Quick Action से Form खोलें
+    if (event.target.closest("#quickGenerateBill")) {
+        showBillForm();
+        return;
+    }
+
+    // केवल Generate Bill बटन पर Calculation चले
+    if (!event.target.closest("#generateBillButton")) return;
+
+    const customerSelect = document.getElementById("billCustomer");
+    const billMonth = document.getElementById("billMonth");
+    const billType = document.getElementById("billType");
+    const output = document.getElementById("generatedBill");
+
+    if (!customerSelect || !billMonth || !billType || !output) {
+        alert("Bill Form नहीं मिला।");
+        return;
+    }
+
+    const customerMongoId = customerSelect.value;
+    const selectedMonth = billMonth.value;
+
+    if (!customerMongoId || !selectedMonth) {
+        alert("Customer और Billing Month चुनें।");
+        return;
+    }
+
+    // चुने हुए महीने की पहली और आखिरी तारीख
+    const [year, month] = selectedMonth.split("-").map(Number);
+
+    const fromDate = `${year}-${String(month).padStart(2, "0")}-01`;
+
+    const lastDay = new Date(year, month, 0).getDate();
+
+    const toDate =
+        `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+
+    output.innerHTML = "<p>Bill तैयार हो रहा है...</p>";
+
+    try {
+
+
+const response = await fetch(`${API_URL}/api/record`, {
+    method: "GET",
+    credentials: "include"
+});
+
+        if (!response.ok) {
+            throw new Error("Record API से डेटा नहीं मिला।");
+        }
+
+        const result = await response.json();
+
+        const allRecords = Array.isArray(result)
+            ? result
+            : Array.isArray(result.data)
+                ? result.data
+                : [];
+
+        const selectedRecords = allRecords.filter(record =>
+            String(record.customerMongoId) === String(customerMongoId) &&
+            String(record.date || "").slice(0, 10) >= fromDate &&
+            String(record.date || "").slice(0, 10) <= toDate
+        );
+
+        const regularRecords = selectedRecords.filter(record =>
+            record.entryType === "regular"
+        );
+
+        const extraRecords = selectedRecords.filter(record =>
+            record.entryType === "extra"
+        );
+
+        const notTakenRecords = selectedRecords.filter(record =>
+            record.entryType === "notTaken"
+        );
+
+        const regularMilk = regularRecords.reduce((sum, record) =>
+            sum + Number(record.totalMilk || 0), 0
+        );
+
+        const regularAmount = regularRecords.reduce((sum, record) =>
+            sum + Number(record.totalAmount || 0), 0
+        );
+
+        const extraMilk = extraRecords.reduce((sum, record) =>
+            sum + Number(record.extraMilkQuantity || 0), 0
+        );
+
+        const extraAmount = extraRecords.reduce((sum, record) =>
+            sum + Number(record.extraMilkAmount || 0), 0
+        );
+
+        const totalMilk = regularMilk + extraMilk;
+        const totalAmount = regularAmount + extraAmount;
+
+       
+       
+const customer = customerData.find(c =>
+    String(c._id) === String(customerMongoId)
+);
+
+const customerName = customer?.name || "-";
+const customerMobile = customer?.mobile || "-";
+const customerId = customer?.customerId || "-";
+
+const billNumber = `SNDF-${year}-${String(month).padStart(2, "0")}-${String(customerId).replace(/[^a-zA-Z0-9]/g, "")}`;
+
+const billDate = new Date().toLocaleDateString("en-IN");
+
+const regularRow = `
+    <tr>
+        <td>1</td>
+        <td>Regular Milk</td>
+        <td>${regularMilk.toFixed(2)} Ltr</td>
+        <td>-</td>
+        <td>₹ ${regularAmount.toFixed(2)}</td>
+    </tr>
+`;
+
+const extraRow = `
+    <tr class="bill-extra-row">
+        <td>2</td>
+        <td>⭐ Extra Milk</td>
+        <td>${extraMilk.toFixed(2)} Ltr</td>
+        <td>-</td>
+        <td>₹ ${extraAmount.toFixed(2)}</td>
+    </tr>
+`;
+
+const notTakenRow = `
+    <tr class="bill-not-taken-row">
+        <td>3</td>
+        <td>🚫 Not Taken</td>
+        <td>${notTakenRecords.length} Days</td>
+        <td>-</td>
+        <td>Details Below</td>
+    </tr>
+`;
+
+;
+
+billViewContent.innerHTML = `
+    <div class="premium-bill">
+
+        <div class="premium-bill-header">
+            <div>
+                <h1>SHIVALKAR</h1>
+                <h2>Natural Dairy Farm</h2>
+                <p>Pure Milk • Healthy Life</p>
+            </div>
+
+            <div class="bill-header-title">
+                <h2>🧾 MILK BILL</h2>
+                <p>Quality Milk • Trusted Service</p>
+            </div>
+        </div>
+
+        <div class="premium-bill-layout">
+
+            <div class="bill-customer-panel">
+                <h3>👤 Customer Details</h3>
+
+                <p>Name: <strong>${customerName}</strong></p>
+                <p>Mobile: <strong>${customerMobile}</strong></p>
+                <p>Customer ID: <strong>${customerId}</strong></p>
+
+                <hr>
+
+                <p>Bill Type:
+                    <strong>${billType.value === "current"
+                        ? "Current Bill"
+                        : "Total Bill"}</strong>
+                </p>
+
+                <p>Billing Month:
+                    <strong>${selectedMonth}</strong>
+                </p>
+
+                <div class="bill-ready">
+                    ✅ Bill Ready!
+                    <small>All details are correct</small>
+                </div>
+
+                <div class="bill-quick-summary">
+                    <h3>📊 Quick Summary</h3>
+                    <p>Total Milk:
+                        <strong>${totalMilk.toFixed(2)} Ltr</strong>
+                    </p>
+                    <p>Total Amount:
+                        <strong>₹ ${totalAmount.toFixed(2)}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="bill-main-panel">
+
+                <div class="bill-invoice-heading">
+                    <div>
+                        <h2>🧾 MILK INVOICE</h2>
+                        <p>Shivalkar Natural Dairy Farm</p>
+                    </div>
+
+                    <div>
+                        <p>Bill No.: <strong>${billNumber}</strong></p>
+                        <p>Date: <strong>${billDate}</strong></p>
+                    </div>
+                </div>
+
+                <div class="bill-table-wrapper">
+                    <table class="premium-bill-table">
+                        <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Particulars</th>
+                                <th>Quantity</th>
+                                <th>Rate (₹)</th>
+                                <th>Amount (₹)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${regularRow}
+                            ${extraRow}
+                            ${notTakenRow}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bill-total-cards">
+                    <div>
+                        🥛 Total Milk
+                        <strong>${totalMilk.toFixed(2)} Ltr</strong>
+                    </div>
+
+                    <div>
+                        💰 Total Amount
+                        <strong>₹ ${totalAmount.toFixed(2)}</strong>
+                    </div>
+
+                    <div>
+                        💳 Paid Amount
+                        <strong>Payment data pending</strong>
+                    </div>
+
+                    <div>
+                        ⚠️ Balance Amount
+                        <strong>Payment data pending</strong>
+                    </div>
+                </div>
+
+                <div class="bill-lower-section">
+                    <div class="bill-payment-details">
+                        <h3>💳 Payment Details</h3>
+                        <p>Payment History will be added</p>
+                    </div>
+
+                    <div class="bill-remarks">
+                        <h3>📝 Remarks</h3>
+                        <p>धन्यवाद!</p>
+                        <p>आपका विश्वास ही हमारी ताकत है।</p>
+                    </div>
+                </div>
+
+                <div class="bill-action-buttons">
+                    <button id="downloadCustomerBillPDF"
+                        type="button" onclick="window.print()">
+                        📄 Download / Print Bill
+                    </button>
+
+                    <button id="printCustomerBill"
+                        type="button" onclick="window.print()">
+                        🖨️ Print Bill
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-bill-footer">
+            ❤️ Shivalkar Natural Dairy Farm
+            <br>
+            Quality Milk • Trusted Service
+        </div>
+
+    </div>
+`;
+
+// Bill Form बंद करें
+billModal.hidden = true;
+
+// अलग Bill Popup खोलें
+billViewModal.hidden = false;
+
+
+    } catch (error) {
+
+        console.error("Bill Generate Error:", error);
+
+        output.innerHTML = `
+            <p style="color:red;">
+                Bill बनाने में समस्या आई। Console में Error देखें।
+            </p>
+        `;
+
+    }
+
+});
+
+
+document.addEventListener("click", function(event) {
+
+    if (
+        event.target.id === "downloadCustomerBillPDF" ||
+        event.target.id === "printCustomerBill"
+    ) {
+        window.print();
+    }
+
+});

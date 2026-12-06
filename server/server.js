@@ -1612,20 +1612,6 @@ app.delete("/api/record/:id", requireDashboard, async (req, res) => {
 
 
 
-// Get Records
-app.get("/api/record", requireDashboard, async (req, res) => {
-    try {
-        const data = await Record.find().sort({ createdAt: -1 });
-        res.json(data);
-    } catch (err) {
-        console.error("Record Error:", err);
-
-        res.status(500).json({
-            success: false,
-            message: "Record Load Failed"
-        });
-    }
-});
 
  // Delete Record
 app.delete("/api/record/:id", requireDashboard, async (req, res) => {
