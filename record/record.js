@@ -1808,45 +1808,70 @@ document.addEventListener("click", async function (event) {
         alert("Customer और Billing Month चुनें।");
         return;
     }
+try {
+ // BILL DATE RANGE
 
-    // चुने हुए महीने की पहली और आखिरी तारीख
+const customer = customerData.find(c =>
+    String(c._id) === String(customerMongoId)
+);
+
+if (!customer) {
+    throw new Error("Customer नहीं मिला।");
+}
+
+let fromDate;
+let toDate;
+
+if (billType.value === "current") {
+
+    // CURRENT BILL - SELECTED MONTH
     const [year, month] = selectedMonth.split("-").map(Number);
 
-    const fromDate = `${year}-${String(month).padStart(2, "0")}-01`;
+    fromDate = `${year}-${String(month).padStart(2, "0")}-01`;
 
     const lastDay = new Date(year, month, 0).getDate();
 
-    const toDate =
+    toDate =
         `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
 
-    output.innerHTML = "<p>Bill तैयार हो रहा है...</p>";
+} else {
 
-    try {
+    // TOTAL BILL - CUSTOMER START DATE TO TODAY
+    fromDate = String(customer.milkStartDate || "").slice(0, 10);
 
+    const today = new Date();
+
+    toDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (!fromDate) {
+        throw new Error("Customer की Milk Start Date उपलब्ध नहीं है।");
+    }
+}
+output.innerHTML = "Bill तैयार हो रहा है...";
 
 const response = await fetch(`${API_URL}/api/record`, {
     method: "GET",
     credentials: "include"
 });
+if (!response.ok) {
+    throw new Error("Records लोड नहीं हो सके।");
+}
 
-        if (!response.ok) {
-            throw new Error("Record API से डेटा नहीं मिला।");
-        }
+const result = await response.json();
 
-        const result = await response.json();
+const allRecords = Array.isArray(result)
+    ? result
+    : result.data || [];
 
-        const allRecords = Array.isArray(result)
-            ? result
-            : Array.isArray(result.data)
-                ? result.data
-                : [];
-
-        const selectedRecords = allRecords.filter(record =>
-            String(record.customerMongoId) === String(customerMongoId) &&
-            String(record.date || "").slice(0, 10) >= fromDate &&
-            String(record.date || "").slice(0, 10) <= toDate
-        );
-
+const selectedRecords = allRecords.filter(record =>
+    String(record.customerMongoId) === String(customerMongoId) &&
+    String(record.date || "").slice(0, 10) >= fromDate &&
+    String(record.date || "").slice(0, 10) <= toDate
+);
         const regularRecords = selectedRecords.filter(record =>
             record.entryType === "regular"
         );
@@ -1880,15 +1905,14 @@ const response = await fetch(`${API_URL}/api/record`, {
 
        
        
-const customer = customerData.find(c =>
-    String(c._id) === String(customerMongoId)
-);
+
 
 const customerName = customer?.name || "-";
 const customerMobile = customer?.mobile || "-";
 const customerId = customer?.customerId || "-";
 
-const billNumber = `SNDF-${year}-${String(month).padStart(2, "0")}-${String(customerId).replace(/[^a-zA-Z0-9]/g, "")}`;
+const billNumber = `SNDF-${selectedMonth.replace("-",
+     "")}-${String(customerId).replace(/[^a-zA-Z0-9]/g, "")}`;
 
 const billDate = new Date().toLocaleDateString("en-IN");
 
@@ -1957,9 +1981,9 @@ billViewContent.innerHTML = `
                         : "Total Bill"}</strong>
                 </p>
 
-                <p>Billing Month:
-                    <strong>${selectedMonth}</strong>
-                </p>
+               <p>Billing Period:
+    <strong>${fromDate} से ${toDate}</strong>
+</p>
 
                 <div class="bill-ready">
                     ✅ Bill Ready!

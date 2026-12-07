@@ -265,6 +265,68 @@ const billSchema = new mongoose.Schema({
 
 const Bill = mongoose.models.Bill ||
     mongoose.model("Bill", billSchema);
+    // ================= CUSTOMER PAYMENT SCHEMA =================
+
+const customerPaymentSchema = new mongoose.Schema({
+    customerMongoId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Customer",
+        required: true
+    },
+
+    customerCode: {
+        type: String,
+        default: ""
+    },
+
+    customerName: {
+        type: String,
+        default: ""
+    },
+
+    amount: {
+        type: Number,
+        required: true,
+        min: 0.01
+    },
+
+    paymentDate: {
+        type: Date,
+        default: Date.now
+    },
+
+    paymentMode: {
+        type: String,
+        enum: ["Cash", "UPI", "Other"],
+        default: "Cash"
+    },
+
+    periodStart: {
+        type: Date,
+        default: null
+    },
+
+    periodEnd: {
+        type: Date,
+        default: null
+    },
+
+    periodLabel: {
+        type: String,
+        default: ""
+    },
+
+    note: {
+        type: String,
+        default: ""
+    }
+
+}, {
+    timestamps: true
+});
+
+const CustomerPayment = mongoose.models.CustomerPayment ||
+    mongoose.model("CustomerPayment", customerPaymentSchema);
 
 // =====================================
 // AUTO COUNTER SCHEMA
@@ -2151,6 +2213,121 @@ app.post("/api/payment", requireDashboard, async (req, res) => {
     }
 });
 
+// ================= CUSTOMER PAYMENT SAVE API =================
+
+app.post("/api/customer-payment", requireDashboard, async (req, res) => {
+    try {
+        const {
+            customerMongoId,
+            amount,
+            paymentDate,
+            paymentMode,
+            periodStart,
+            periodEnd,
+            periodLabel,
+            note
+        } = req.body;
+
+        if (!mongoose.isValidObjectId(customerMongoId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer ID सही नहीं है।"
+            });
+        }
+
+        const paymentAmount = Number(amount);
+
+        if (
+            amount === undefined ||
+            amount === null ||
+            amount === "" ||
+            !Number.isFinite(paymentAmount) ||
+            paymentAmount <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "कृपया सही Payment राशि दर्ज करें।"
+            });
+        }
+
+        const customer = await Customer.findById(customerMongoId);
+
+        if (!customer) {
+            return res.status(404).json({
+                success: false,
+                message: "Customer नहीं मिला।"
+            });
+        }
+
+        const savedPayment = await CustomerPayment.create({
+            customerMongoId: customer._id,
+            customerCode: customer.customerId || "",
+            customerName: customer.name || "",
+            amount: paymentAmount,
+            paymentDate: paymentDate || new Date(),
+            paymentMode: paymentMode || "Cash",
+            periodStart: periodStart || null,
+            periodEnd: periodEnd || null,
+            periodLabel: periodLabel || "",
+            note: note || ""
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Customer Payment सफलतापूर्वक सेव हो गया।",
+            data: savedPayment
+        });
+
+    } catch (err) {
+        console.error("Customer Payment Save Error:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "Customer Payment सेव नहीं हुआ।"
+        });
+    }
+});
+
+// ================= CUSTOMER PAYMENT HISTORY API =================
+
+app.get("/api/customer-payment/:customerId", requireDashboard, async (req, res) => {
+    try {
+        const { customerId } = req.params;
+
+        if (!mongoose.isValidObjectId(customerId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer ID सही नहीं है।"
+            });
+        }
+
+        const customer = await Customer.findById(customerId);
+
+        if (!customer) {
+            return res.status(404).json({
+                success: false,
+                message: "Customer नहीं मिला।"
+            });
+        }
+
+        const payments = await CustomerPayment.find({
+            customerMongoId: customer._id
+        }).sort({ paymentDate: -1 });
+
+        res.json({
+            success: true,
+            data: payments
+        });
+
+    } catch (err) {
+        console.error("Customer Payment History Error:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "Payment History प्राप्त नहीं हुई।"
+        });
+    }
+});
 // GET SUPPLIER PAYMENT HISTORY
 app.get("/api/payment/:supplierId", requireDashboard, async (req, res) => {
     try {
@@ -2190,6 +2367,7 @@ app.get("/api/payment/:supplierId", requireDashboard, async (req, res) => {
         });
     }
 });
+
 
 // GET COMPLETE SUPPLIER ACCOUNT
 app.get("/api/supplier-account/:supplierId", requireDashboard, async (req, res) => {
