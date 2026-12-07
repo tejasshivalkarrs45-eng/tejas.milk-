@@ -1570,6 +1570,24 @@ app.post("/api/record", requireDashboard, async (req, res) => {
         });
     }
 });
+// Get All Milk Records for Bill Generation
+app.get("/api/record", requireDashboard, async (req, res) => {
+    try {
+        const records = await Record.find().sort({ date: 1 });
+
+        res.json({
+            success: true,
+            data: records
+        });
+    } catch (err) {
+        console.error("Get Records Error:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "Records Load Failed"
+        });
+    }
+});
 
  // DELETE MILK STATUS / EXTRA MILK HISTORY
 app.delete("/api/record/:id", requireDashboard, async (req, res) => {
