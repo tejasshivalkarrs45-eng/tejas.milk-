@@ -696,17 +696,46 @@
 
             </div>
 
-            <!-- CUSTOMER HISTORY -->
-            <div id="dailyHistoryPanel"
-                class="daily-details-panel" hidden>
+           
+<!-- CUSTOMER HISTORY CALENDAR -->
+<div id="dailyHistoryPanel" class="daily-details-panel" hidden>
 
-                <h3>📅 Customer Record History</h3>
+    <h3>📅 History</h3>
 
-                <div id="dailyHistoryDetails">
-                    Customer History Loading...
-                </div>
+    <!-- Month Navigation -->
+    <div class="history-calendar-header">
+        <button type="button" id="historyPrevMonth">❮</button>
 
-            </div>
+        <strong id="historyMonthTitle">Month Year</strong>
+
+        <button type="button" id="historyNextMonth">❯</button>
+    </div>
+
+    <!-- Calendar -->
+    <div id="historyCalendarGrid" class="history-calendar-grid"></div>
+
+    <!-- Selected Date Records -->
+    <div class="history-selected-date">
+
+        <h4 id="historySelectedDateTitle">
+            Select a Date
+        </h4>
+
+        <div id="historySelectedDateRecords">
+            कैलेंडर से तारीख चुनें।
+        </div>
+
+    </div>
+
+    <!-- Delete Month -->
+    <div class="history-month-actions">
+        <button type="button" id="historyDeleteMonthButton">
+            🗑 Delete Month
+        </button>
+    </div>
+
+</div>
+
 
         </section>
         

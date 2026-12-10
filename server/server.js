@@ -1403,7 +1403,25 @@ const paymentSchema = new mongoose.Schema({
 const Payment = mongoose.models.Payment ||
     mongoose.model("Payment", paymentSchema);
 
+// GET ALL MILK RECORDS FOR CUSTOMER BILL
+app.get("/api/record", requireDashboard, async (req, res) => {
+    try {
+        const records = await Record.find().sort({ date: 1 });
 
+        res.json({
+            success: true,
+            data: records
+        });
+
+    } catch (err) {
+        console.error("Get Records Error:", err);
+
+        res.status(500).json({
+            success: false,
+            message: "Records Load Failed"
+        });
+    }
+});
 
  // Save Record
 app.post("/api/record", requireDashboard, async (req, res) => {

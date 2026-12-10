@@ -4343,3 +4343,55 @@ td button {
         display: none !important;
     }
 }
+
+/* EXTRA MILK - ORANGE */
+.history-calendar-date.calendar-extra {
+    background: #ffedd5;
+    color: #c2410c;
+    border-color: #fb923c;
+}
+
+/* NOT TAKEN / LEAVE / ABSENT - RED */
+.history-calendar-date.calendar-not-taken {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #ef4444;
+}
+
+/* REDUCED MILK - BLUE */
+.history-calendar-date.calendar-reduced {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-color: #60a5fa;
+}
+
+/* OTHER SPECIAL RECORD - BLUE */
+.history-calendar-date.calendar-other {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-color: #60a5fa;
+}
+
+.history-calendar-date.calendar-extra {
+    background: #ffedd5 !important;
+    color: #c2410c !important;
+    border: 2px solid #fb923c !important;
+}
+
+.history-calendar-date.calendar-not-taken {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 2px solid #ef4444 !important;
+}
+
+.history-calendar-date.calendar-reduced {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 2px solid #60a5fa !important;
+}
+
+.history-calendar-date.calendar-other {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 2px solid #60a5fa !important;
+}

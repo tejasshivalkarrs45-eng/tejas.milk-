@@ -396,51 +396,7 @@ async function loadDailyCustomerRecords() {
             }).join("");
         }
 
- // DELETE EXTRA MILK HISTORY
-extraBox.addEventListener("click", async function (event) {
-
-    const deleteButton = event.target.closest(
-        ".delete-milk-status-btn"
-    );
-
-    if (!deleteButton) return;
-
-    event.stopPropagation();
-
-    const recordId = deleteButton.dataset.recordId;
-    if (!recordId) return;
-
-    if (!confirm("क्या आप इस Extra Milk Entry को Delete करना चाहते हैं?")) {
-        return;
-    }
-
-    deleteButton.disabled = true;
-
-    try {
-        const response = await fetch(
-            `${API_URL}/api/record/${encodeURIComponent(recordId)}`,
-            {
-                method: "DELETE",
-                credentials: "include"
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || result.success === false) {
-            throw new Error(result.message || "Extra Milk Delete नहीं हुआ।");
-        }
-
-        alert("Extra Milk Entry Delete हो गई!");
-
-        await loadDailyCustomerRecords();
-
-    } catch (error) {
-        console.error("EXTRA MILK DELETE ERROR:", error);
-        alert(error.message || "Delete करने में समस्या आई।");
-        deleteButton.disabled = false;
-    }
-});
+ 
 
          
 
@@ -525,6 +481,53 @@ document.getElementById("dailyTotalAmount").textContent =
         notTakenBox.textContent = "Not Taken History Load नहीं हुई।";
     }
 }
+// DELETE EXTRA MILK HISTORY - REGISTER ONCE
+const dailyExtraDetailsBox = document.getElementById("dailyExtraDetails");
+
+dailyExtraDetailsBox.addEventListener("click", async function (event) {
+
+    const deleteButton = event.target.closest(
+        ".delete-milk-status-btn"
+    );
+
+    if (!deleteButton) return;
+
+    event.stopPropagation();
+
+    const recordId = deleteButton.dataset.recordId;
+    if (!recordId) return;
+
+    if (!confirm("क्या आप इस Extra Milk Entry को Delete करना चाहते हैं?")) {
+        return;
+    }
+
+    deleteButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/api/record/${encodeURIComponent(recordId)}`,
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || "Extra Milk Delete नहीं हुआ।");
+        }
+
+        alert("Extra Milk Entry Delete हो गई!");
+
+        await loadDailyCustomerRecords();
+
+    } catch (error) {
+        console.error("EXTRA MILK DELETE ERROR:", error);
+        alert(error.message || "Delete करने में समस्या आई।");
+        deleteButton.disabled = false;
+    }
+});
 
 
 // REGULAR / EXTRA / NOT TAKEN / HISTORY VIEW BUTTONS
@@ -607,6 +610,7 @@ document.getElementById("dailyShowHistory")
 
 
  
+    
  // DELETE MILK / HISTORY ENTRY
 document.getElementById("dailyNotTakenDetails")
     .addEventListener("click", async function (event) {
@@ -1872,6 +1876,10 @@ const selectedRecords = allRecords.filter(record =>
     String(record.date || "").slice(0, 10) >= fromDate &&
     String(record.date || "").slice(0, 10) <= toDate
 );
+console.log("BILL MONTH:", fromDate, toDate);
+console.log("ALL RECORDS:", allRecords.length);
+console.log("SELECTED MONTH RECORDS:", selectedRecords.length);
+
         const regularRecords = selectedRecords.filter(record =>
             record.entryType === "regular"
         );
@@ -1884,27 +1892,95 @@ const selectedRecords = allRecords.filter(record =>
             record.entryType === "notTaken"
         );
 
-        const regularMilk = regularRecords.reduce((sum, record) =>
-            sum + Number(record.totalMilk || 0), 0
-        );
 
-        const regularAmount = regularRecords.reduce((sum, record) =>
-            sum + Number(record.totalAmount || 0), 0
-        );
+ // REGULAR MILK - NOT TAKEN / REDUCED MILK ADJUSTMENT
 
-        const extraMilk = extraRecords.reduce((sum, record) =>
-            sum + Number(record.extraMilkQuantity || 0), 0
-        );
+const regularMilk = regularRecords.reduce((sum, record) => {
+    const statusRecord = notTakenRecords.find(status =>
+        String(status.date || "").slice(0, 10) ===
+        String(record.date || "").slice(0, 10)
+    );
 
-        const extraAmount = extraRecords.reduce((sum, record) =>
-            sum + Number(record.extraMilkAmount || 0), 0
-        );
+    let morning = Number(record.morningMilk) || 0;
+    let evening = Number(record.eveningMilk) || 0;
 
-        const totalMilk = regularMilk + extraMilk;
-        const totalAmount = regularAmount + extraAmount;
+    if (statusRecord) {
+        const morningStatus = statusRecord.morningStatus;
+        const eveningStatus = statusRecord.eveningStatus;
 
-       
-       
+        if (["Leave", "Absent", "Not Taken"].includes(morningStatus)) {
+            morning = 0;
+        } else if (morningStatus === "Reduced Milk") {
+            morning = Number(statusRecord.morningReducedQuantity) || 0;
+        }
+
+        if (["Leave", "Absent", "Not Taken"].includes(eveningStatus)) {
+            evening = 0;
+        } else if (eveningStatus === "Reduced Milk") {
+            evening = Number(statusRecord.eveningReducedQuantity) || 0;
+        }
+    }
+
+    return sum + morning + evening;
+}, 0);
+
+
+const regularAmount = regularRecords.reduce((sum, record) => {
+    const statusRecord = notTakenRecords.find(status =>
+        String(status.date || "").slice(0, 10) ===
+        String(record.date || "").slice(0, 10)
+    );
+
+    let morning = Number(record.morningMilk) || 0;
+    let evening = Number(record.eveningMilk) || 0;
+
+    if (statusRecord) {
+        const morningStatus = statusRecord.morningStatus;
+        const eveningStatus = statusRecord.eveningStatus;
+
+        if (["Leave", "Absent", "Not Taken"].includes(morningStatus)) {
+            morning = 0;
+        } else if (morningStatus === "Reduced Milk") {
+            morning = Number(statusRecord.morningReducedQuantity) || 0;
+        }
+
+        if (["Leave", "Absent", "Not Taken"].includes(eveningStatus)) {
+            evening = 0;
+        } else if (eveningStatus === "Reduced Milk") {
+            evening = Number(statusRecord.eveningReducedQuantity) || 0;
+        }
+    }
+
+    const rate = Number(record.rate) || 0;
+
+    return sum + ((morning + evening) * rate);
+}, 0);
+
+const extraMilk = extraRecords.reduce((sum, record) => {
+    const morning = Number(record.extraMorningMilk) || 0;
+    const evening = Number(record.extraEveningMilk) || 0;
+
+    const quantity = Number(record.extraMilkQuantity) || (morning + evening);
+
+    return sum + quantity;
+}, 0);
+
+const extraAmount = extraRecords.reduce((sum, record) => {
+    const morning = Number(record.extraMorningMilk) || 0;
+    const evening = Number(record.extraEveningMilk) || 0;
+
+    const quantity = Number(record.extraMilkQuantity) || (morning + evening);
+
+    const rate = Number(record.extraMilkRate) || Number(record.rate) || 0;
+
+    const amount = Number(record.extraMilkAmount) || (quantity * rate);
+
+    return sum + amount;
+}, 0);
+
+const totalMilk = regularMilk + extraMilk;
+const totalAmount = regularAmount + extraAmount;
+
 
 
 const customerName = customer?.name || "-";
@@ -2125,3 +2201,205 @@ document.addEventListener("click", function(event) {
     }
 
 });
+
+
+
+
+
+/* =====================================
+   CUSTOMER HISTORY CALENDAR
+===================================== */
+
+let historyCurrentMonth = new Date();
+let historySelectedDate = "";
+
+const historyPrevMonth = document.getElementById("historyPrevMonth");
+const historyNextMonth = document.getElementById("historyNextMonth");
+const historyMonthTitle = document.getElementById("historyMonthTitle");
+const historyCalendarGrid = document.getElementById("historyCalendarGrid");
+
+// PREVIOUS MONTH
+historyPrevMonth.addEventListener("click", () => {
+    historyCurrentMonth.setMonth(
+        historyCurrentMonth.getMonth() - 1
+    );
+
+    renderHistoryCalendar();
+});
+
+// NEXT MONTH
+historyNextMonth.addEventListener("click", () => {
+    historyCurrentMonth.setMonth(
+        historyCurrentMonth.getMonth() + 1
+    );
+
+    renderHistoryCalendar();
+});
+
+// CALENDAR RENDER WITH MONGODB RECORD COLORS
+async function renderHistoryCalendar() {
+
+    const year = historyCurrentMonth.getFullYear();
+    const month = historyCurrentMonth.getMonth();
+
+    historyMonthTitle.textContent =
+        historyCurrentMonth.toLocaleDateString("en-IN", {
+            month: "long",
+            year: "numeric"
+        });
+
+    historyCalendarGrid.innerHTML = "Loading Calendar...";
+
+    try {
+        const response = await fetch(`${API_URL}/api/record`, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Records Load Failed");
+        }
+
+        const result = await response.json();
+
+        const records = Array.isArray(result)
+            ? result
+            : Array.isArray(result.data)
+                ? result.data
+                : [];
+
+        // SELECTED CUSTOMER RECORDS
+        const customerRecords = records.filter(record =>
+            selectedDailyCustomer &&
+            String(record.customerMongoId) ===
+            String(selectedDailyCustomer._id)
+        );
+        console.log("ALL MONGODB RECORDS:", records);
+console.log("SELECTED CUSTOMER:", selectedDailyCustomer);
+console.log("FILTERED RECORDS:", customerRecords);
+
+
+console.log("CUSTOMER RECORD DETAILS:", customerRecords.map(record => ({
+    date: record.date,
+    entryType: record.entryType,
+    morningStatus: record.morningStatus,
+    eveningStatus: record.eveningStatus,
+    morningMilk: record.morningMilk,
+    eveningMilk: record.eveningMilk
+})));
+
+        // DATE WISE SPECIAL RECORDS
+        const specialDates = {};
+
+        customerRecords.forEach(record => {
+
+            const date = String(record.date || "").slice(0, 10);
+
+            if (!date) return;
+
+            if (!specialDates[date]) {
+                specialDates[date] = [];
+            }
+
+            if (record.entryType === "extra") {
+                specialDates[date].push("extra");
+            }
+
+            if (record.entryType === "notTaken") {
+
+                const statuses = [
+                    record.morningStatus,
+                    record.eveningStatus
+                ];
+
+                if (statuses.includes("Reduced Milk")) {
+                    specialDates[date].push("reduced");
+                }
+
+                if (
+                    statuses.some(status =>
+                        ["Leave", "Absent", "Not Taken"].includes(status)
+                    )
+                ) {
+                    specialDates[date].push("notTaken");
+                }
+            }
+
+            // OTHER SPECIAL RECORD TYPE
+            if (
+                record.entryType !== "regular" &&
+                record.entryType !== "extra" &&
+                record.entryType !== "notTaken"
+            ) {
+                specialDates[date].push("other");
+            }
+        });
+
+        historyCalendarGrid.innerHTML = "";
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+            .forEach(day => {
+                const cell = document.createElement("div");
+                cell.textContent = day;
+                cell.className = "history-calendar-day-name";
+                historyCalendarGrid.appendChild(cell);
+            });
+
+        for (let i = 0; i < firstDay; i++) {
+            const emptyCell = document.createElement("div");
+            emptyCell.className = "history-calendar-empty";
+            historyCalendarGrid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+
+            const cell = document.createElement("button");
+
+            cell.type = "button";
+            cell.textContent = day;
+            cell.className = "history-calendar-date";
+
+            const date = [
+                year,
+                String(month + 1).padStart(2, "0"),
+                String(day).padStart(2, "0")
+            ].join("-");
+
+            const types = specialDates[date] || [];
+            console.log("Calendar Date:", date);
+console.log("Special Types:", types);
+console.log("Calendar Classes:", cell.className);
+
+            if (types.includes("notTaken")) {
+                cell.classList.add("calendar-not-taken");
+            } else if (types.includes("extra")) {
+                cell.classList.add("calendar-extra");
+            } else if (types.includes("reduced")) {
+                cell.classList.add("calendar-reduced");
+            } else if (types.includes("other")) {
+                cell.classList.add("calendar-other");
+            }
+
+            cell.addEventListener("click", () => {
+
+                historySelectedDate = date;
+
+                document.getElementById(
+                    "historySelectedDateTitle"
+                ).textContent = historySelectedDate;
+
+            });
+
+            historyCalendarGrid.appendChild(cell);
+        }
+
+    } catch (error) {
+        console.error("HISTORY CALENDAR ERROR:", error);
+        historyCalendarGrid.innerHTML =
+            "<p>Calendar Records Load नहीं हुए।</p>";
+    }
+}
+
