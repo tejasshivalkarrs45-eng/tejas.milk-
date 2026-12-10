@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shivalkar-dairy-backend",
+  "main": "server/server.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"]
+}
