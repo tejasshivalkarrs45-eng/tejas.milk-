@@ -67,20 +67,20 @@ function requireDashboard(req, res, next) {
 // Dashboard page protection
 app.use("/dashboard", (req, res, next) => {
     if (!isValidSession(req)) {
-        return res.redirect("/home/dashboard-login.html");
+        return res.redirect("/home/dashboard-index.html");
     }
 
     res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
     next();
 });
 
-// Login page
+// index  page
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "../index/login.html"));
+    res.sendFile(path.join(__dirname, "../index/index.html"));
 });
 
-// Dashboard Login
-app.post("/api/dashboard-login", (req, res) => {
+// Dashboard index
+app.post("/api/dashboard-index", (req, res) => {
     const enteredPassword = req.body.password;
     const correctPassword = process.env.DASHBOARD_PASSWORD;
 

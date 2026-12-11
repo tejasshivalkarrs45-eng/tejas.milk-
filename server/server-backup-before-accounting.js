@@ -57,7 +57,7 @@
 //     if (!isValidSession(req)) {
 //         return res.status(401).json({
 //             success: false,
-//             message: "कृपया दोबारा Login करें।"
+//             message: "कृपया दोबारा index करें।"
 //         });
 //     }
 
@@ -67,7 +67,7 @@
 // // Dashboard page protection
 // app.use("/dashboard", (req, res, next) => {
 //     if (!isValidSession(req)) {
-//         return res.redirect("/home/dashboard-login.html");
+//         return res.redirect("/home/dashboard-index.html");
 //     }
 
 //     res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
@@ -76,7 +76,7 @@
 
 // // Login page
 // app.get("/", (req, res) => {
-//     res.sendFile(path.join(__dirname, "../index/login.html"));
+//     res.sendFile(path.join(__dirname, "../index/index.html"));
 // });
 
 // // Dashboard Login

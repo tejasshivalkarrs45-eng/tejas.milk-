@@ -112,7 +112,7 @@ async function loadCustomers() {
         console.error(error);
 
         tableData.innerHTML =
-            `<tr><td colspan="4">Customer Load नहीं हुए। Login और Server जाँचें।</td></tr>`;
+            `<tr><td colspan="4">Customer Load नहीं हुए। index और Server जाँचें।</td></tr>`;
     }
 }
 
@@ -272,7 +272,7 @@ async function loadDailyCustomerRecords() {
         });
 
         if (!response.ok) {
-            throw new Error("Records Load नहीं हुए। Login जाँचें।");
+            throw new Error("Records Load नहीं हुए। index जाँचें।");
         }
 
         const result = await response.json();

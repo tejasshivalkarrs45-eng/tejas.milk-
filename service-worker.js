@@ -2,8 +2,8 @@
 const CACHE_NAME = "shivalkar-dairy-v1";
 
 const APP_FILES = [
-    "/index/login.html",
-    "/index/login.css",
+    "/index/index.html",
+    "/index/index.css",
     "/app-icon.png"
 ];
 
@@ -67,7 +67,7 @@ self.addEventListener("fetch", (event) => {
                 }
 
                 if (request.mode === "navigate") {
-                    return caches.match("/index/login.html");
+                    return caches.match("/index/index.html");
                 }
 
                 return Response.error();

@@ -43,20 +43,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // =====================================
-    // DASHBOARD LOGIN POPUP
+    // DASHBOARD index POPUP
     // =====================================
 
     const popup = document.getElementById("dashboardPopup");
     const closeButton = document.getElementById("closeDashboardPopup");
-    const loginForm = document.getElementById("dashboardPopupForm");
+    const indexForm = document.getElementById("dashboardPopupForm");
     const passwordInput = document.getElementById("dashboardPassword");
-    const loginButton = document.getElementById("dashboardLoginButton");
-    const message = document.getElementById("dashboardLoginMessage");
+    const indexButton = document.getElementById("dashboardIndexButton");
+    const message = document.getElementById("dashboardIndexMessage");
 
     // Dashboard links पर क्लिक करने से Popup खोलें
-    if (popup && loginForm) {
+    if (popup && indexForm) {
 
-        document.querySelectorAll('a[href="/home/dashboard-login.html"]').forEach(link => {
+        document.querySelectorAll('a[href="/home/dashboard-index.html"]').forEach(link => {
 
             link.addEventListener("click", (event) => {
                 event.preventDefault();
@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
             popup.classList.remove("show");
             document.body.style.overflow = "";
 
-            loginForm.reset();
+            indexForm.reset();
 
             if (message) message.textContent = "";
         }
@@ -92,8 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // सुरक्षित Backend Login
-        loginForm.addEventListener("submit", async (event) => {
+        // सुरक्षित Backend index 
+        indexForm.addEventListener("submit", async (event) => {
 
             event.preventDefault();
 
@@ -104,12 +104,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            loginButton.disabled = true;
-            loginButton.textContent = "PLEASE WAIT...";
+            indexButton.disabled = true;
+            indexButton.textContent = "PLEASE WAIT...";
             message.textContent = "";
 
             try {
-                const response = await fetch("https://shivalkar-dairy-backend.onrender.com/api/dashboard-login", {
+                const response = await fetch("https://shivalkar-dairy-backend.onrender.com/api/dashboard-index", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -121,11 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
-                    message.textContent = result.message || "Login असफल!";
+                    message.textContent = result.message || "index असफल!";
                     return;
                 }
 
-                message.textContent = "Login सफल! Dashboard खुल रहा है...";
+                message.textContent = "index  सफल! Dashboard खुल रहा है...";
 
                 setTimeout(() => {
                     window.location.href = "/dashboard/dashboard.html";
@@ -135,8 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 message.textContent = "Server से संपर्क नहीं हो पाया।";
 
             } finally {
-                loginButton.disabled = false;
-                loginButton.textContent = "LOGIN TO DASHBOARD";
+                indexButton.disabled = false;
+                indexButton.textContent = "CHECK DASHBOARD INDEX";
             }
 
         });

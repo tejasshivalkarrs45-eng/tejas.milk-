@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const supplierForm = document.getElementById("supplierForm");
 const API_URL = "https://shivalkar-dairy-backend.onrender.com";
 const HOME_URL = "/home/home.html";
-const LOGIN_URL = "/home/dashboard-login.html";
+const INDEX_URL = "/home/dashboard-index.html";
 
     // ===== DASHBOARD SESSION CHECK =====
     async function checkDashboardSession() {
@@ -18,11 +18,11 @@ const LOGIN_URL = "/home/dashboard-login.html";
             });
 
             if (!response.ok) {
-                window.location.replace(LOGIN_URL);
+                window.location.replace(INDEX_URL);
             }
         } catch (error) {
             alert("Server से संपर्क नहीं हो पाया।");
-            window.location.replace(LOGIN_URL);
+            window.location.replace(INDEX_URL);
         }
     }
 

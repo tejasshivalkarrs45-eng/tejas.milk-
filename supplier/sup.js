@@ -673,7 +673,7 @@ async function loadData() {
         });
 
         if (response.status === 401) {
-            table.innerHTML = `<tr><td colspan="9">कृपया Dashboard में दोबारा Login करें।</td></tr>`;
+            table.innerHTML = `<tr><td colspan="9">कृपया Dashboard में दोबारा index करें।</td></tr>`;
             return;
         }
 
@@ -872,7 +872,7 @@ async function loadSupplierProfiles() {
 
         if (response.status === 401) {
             listBox.innerHTML =
-                "Dashboard Login कीजिए। Supplier List देखने के लिए Login जरूरी है।";
+                "Dashboard index  कीजिए। Supplier List देखने के लिए index जरूरी है।";
             return;
         }
 

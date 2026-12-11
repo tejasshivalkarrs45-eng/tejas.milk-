@@ -24,7 +24,7 @@
             padding: 20px;
         }
 
-        .login-box {
+        .index-box {
             width: 100%;
             max-width: 400px;
             padding: 35px;
@@ -90,7 +90,7 @@
 
 <body>
 
-    <div class="login-box">
+    <div class="index-box">
         <div class="logo">🐄</div>
 
         <h2>Shivalkar Natural Dairy Farm</h2>
@@ -127,7 +127,7 @@
             button.textContent = "Checking...";
 
             try {
-const response = await fetch("http://127.0.0.1:5000/api/dashboard-login", {
+const response = await fetch("http://127.0.0.1:5000/api/dashboard-index", {
     method: "POST",
     credentials: "include",
                     headers: {
