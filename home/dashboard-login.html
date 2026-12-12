@@ -127,7 +127,7 @@
             button.textContent = "Checking...";
 
             try {
-const response = await fetch("http://127.0.0.1:5000/api/dashboard-index", {
+const response = await fetch("/api/dashboard-index", {
     method: "POST",
     credentials: "include",
                     headers: {

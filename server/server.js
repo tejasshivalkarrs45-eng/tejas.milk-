@@ -67,7 +67,7 @@ function requireDashboard(req, res, next) {
 // Dashboard page protection
 app.use("/dashboard", (req, res, next) => {
     if (!isValidSession(req)) {
-        return res.redirect("/home/dashboard-index.html");
+        return res.redirect("/home/dashboard-login.html");
     }
 
     res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
