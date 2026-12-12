@@ -1,9 +1,9 @@
 
-const CACHE_NAME = "shivalkar-dairy-v1";
+const CACHE_NAME = "shivalkar-dairy-v2";
 
 const APP_FILES = [
     "/index/index.html",
-    "/index/index.css",
+    "/index/login.css",
     "/app-icon.png"
 ];
 
