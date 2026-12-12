@@ -1,33 +1,59 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Shivalkar Dairy Dashboard</title>
+
     <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0b1f16">
+    <meta name="theme-color" content="#09264b">
+
     <link rel="stylesheet" href="dash.css">
     <script src="dash.js" defer></script>
 </head>
+
 <body>
 
 <div class="dashboard-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="brand">
-            <img src="cow.png" alt="Dairy Logo">
-            <h2>SHIVALKAR</h2>
-            <h3>NATURAL DAIRY FARM</h3>
-            <p>Pure Milk... Healthy Life...</p>
+
+        <div class="mobile-brand-row">
+
+            <button class="mobile-menu-toggle"
+                    type="button"
+                    aria-label="Open menu"
+                    onclick="document.querySelector('.sidebar-menu').classList.toggle('mobile-menu-open')">
+                ☰
+            </button>
+
+            <div class="brand">
+                <img src="cow.png" alt="Shivalkar Dairy Logo">
+
+                <div class="brand-text">
+                    <h2>SHIVALKAR</h2>
+                    <h3>NATURAL DAIRY FARM</h3>
+                    <p>Pure Milk... Healthy Life...</p>
+                </div>
+            </div>
+
+            <div class="mobile-header-actions">
+                <div class="notification" aria-label="Notifications">
+                    🔔 <span>2</span>
+                </div>
+
+                <div class="profile">T</div>
+            </div>
+
         </div>
 
         <nav class="sidebar-menu">
             <a href="/dashboard/dash.html" class="active">🏠 Dashboard</a>
-            <a href="#udhariForm">➕ Add Record</a>
-            <a href="/record/record.html">📋 Records</a>
+            <a href="#udhariForm">🥛 Milk Collection</a>
             <a href="/supplier/sup.html">🐄 Supplier</a>
+            <a href="/record/record.html">👥 Customers</a>
             <a href="#reports">📊 Reports</a>
             <a href="#settings">⚙️ Settings</a>
             <a href="/home/home.html">↪ Logout</a>
@@ -37,66 +63,91 @@
             <div class="milk-glass">🥛</div>
             <p>Fresh Milk, Healthy Life</p>
         </div>
+
     </aside>
+
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
+        <!-- TOP HEADER -->
         <header class="topbar">
+
             <div class="welcome">
-                <h2>Welcome Back, Tejas Mahajan 👋</h2>
-                <p>Shivalkar Natural Dairy Farm Dashboard</p>
+                <h2>Welcome Back!</h2>
+                <p>Here's your dairy farm overview</p>
             </div>
 
             <div class="topbar-right">
-                <div class="today-date">📅 <span id="currentDate">Today</span></div>
-                <div class="notification">🔔 <span>2</span></div>
-                <div class="profile">👤</div>
+
+                <div class="today-date">
+                    📅 <span id="currentDate">Today</span>
+                </div>
+
+                <div class="notification desktop-notification">
+                    🔔 <span>2</span>
+                </div>
+
+                <div class="profile desktop-profile">T</div>
+
             </div>
+
         </header>
 
-        <!-- BANNER -->
+
+        <!-- HERO BANNER -->
         <section class="hero-banner">
+
             <div class="hero-text">
-                <h1>“Healthy Cows,<br>Happy Farmers”</h1>
+                <h1>Shivalkar Natural Dairy Farm</h1>
+                <p>Quality Milk, Healthy Farm, Happy Farmer...</p>
             </div>
+
             <div class="hero-image"></div>
+
         </section>
+
 
         <!-- SUMMARY CARDS -->
         <section class="summary-grid">
 
             <div class="summary-card milk-card">
                 <div class="summary-icon">🥛</div>
-                <div>
-                    <h3>Today Milk</h3>
+
+                <div class="summary-info">
+                    <h3>Total Milk</h3>
                     <h2 id="todayMilk">0 Ltr</h2>
                     <p>↑ Milk Production</p>
                 </div>
             </div>
 
+
             <div class="summary-card income-card">
                 <div class="summary-icon">₹</div>
-                <div>
-                    <h3>Today Income</h3>
+
+                <div class="summary-info">
+                    <h3>Total Income</h3>
                     <h2 id="todayIncome">₹ 0</h2>
-                    <p>↑ Today's Income</p>
+                    <p>↑ Total Income</p>
                 </div>
             </div>
 
+
             <div class="summary-card supplier-card">
                 <div class="summary-icon">👥</div>
-                <div>
-                    <h3>Total Suppliers</h3>
+
+                <div class="summary-info">
+                    <h3>Total Supplier</h3>
                     <h2 id="totalSuppliers">0</h2>
                     <p>Active Suppliers</p>
                 </div>
             </div>
 
+
             <div class="summary-card records-card">
-                <div class="summary-icon">📈</div>
-                <div>
+                <div class="summary-icon">📄</div>
+
+                <div class="summary-info">
                     <h3>Total Records</h3>
                     <h2 id="totalRecords">0</h2>
                     <p>Total Entries</p>
@@ -105,29 +156,39 @@
 
         </section>
 
+
         <!-- CHART AND RECENT RECORDS -->
         <section class="dashboard-middle">
 
+            <!-- MILK CHART -->
             <div class="panel chart-panel" id="reports">
+
                 <div class="panel-heading">
-                    <h2>📊 Milk Production Overview</h2>
+                    <h2>📊 Milk Sales Chart</h2>
+
                     <select id="chartPeriod">
                         <option value="7">7 Days</option>
                         <option value="30">30 Days</option>
                     </select>
                 </div>
+
                 <div class="chart-area" id="milkChart">
                     <p>Milk production chart will appear here.</p>
                 </div>
+
             </div>
 
+
+            <!-- RECENT RECORDS -->
             <div class="panel recent-panel">
+
                 <div class="panel-heading">
-                    <h2>🕒 Recent Records</h2>
+                    <h2>📋 Recent Records</h2>
                     <a href="/record/record.html">View All →</a>
                 </div>
 
                 <div class="table-wrapper">
+
                     <table>
                         <thead>
                             <tr>
@@ -138,60 +199,97 @@
                                 <th>Status</th>
                             </tr>
                         </thead>
+
                         <tbody id="recentRecords">
                             <tr>
                                 <td colspan="5">Records will appear here.</td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
+
             </div>
 
         </section>
 
-        <!-- QUICK ACTIONS AND SUPPLIER SUMMARY -->
+
+        <!-- QUICK ACTIONS AND SUPPLIER STATS -->
         <section class="dashboard-bottom">
 
+            <!-- QUICK ACTIONS -->
             <div class="panel quick-panel">
+
                 <div class="panel-heading">
                     <h2>⚡ Quick Actions</h2>
                 </div>
 
                 <div class="quick-actions">
-                    <a href="#udhariForm" class="quick-btn">➕<span>Add Record</span></a>
-                    <a href="#supplierForm" class="quick-btn">👥<span>Add Supplier</span></a>
-                    <a href="/record/record.html" class="quick-btn">📊<span>View Records</span></a>
-                    <a href="#settings" class="quick-btn">⚙️<span>Settings</span></a>
+
+                    <a href="#udhariForm" class="quick-btn">
+                        <span class="quick-icon">🥛</span>
+                        <span>Add Milk</span>
+                    </a>
+
+                    <a href="#supplierForm" class="quick-btn">
+                        <span class="quick-icon">👥</span>
+                        <span>Add Supplier</span>
+                    </a>
+
+                    <a href="/record/record.html" class="quick-btn">
+                        <span class="quick-icon">👤</span>
+                        <span>Add Customer</span>
+                    </a>
+
+                    <a href="#reports" class="quick-btn">
+                        <span class="quick-icon">📊</span>
+                        <span>View Reports</span>
+                    </a>
+
                 </div>
+
             </div>
 
+
+            <!-- SUPPLIER STATS -->
             <div class="panel supplier-summary">
+
                 <div class="panel-heading">
-                    <h2>🥛 Milk Supplier Summary</h2>
-                    <span>This Week</span>
+                    <h2>🥛 Supplier Stats</h2>
                 </div>
 
                 <div class="supplier-stats">
+
                     <div>
-                        <p>Total Suppliers</p>
+                        <span class="stats-icon">👥</span>
                         <h2 id="supplierSummaryCount">0</h2>
+                        <p>Suppliers</p>
                     </div>
+
                     <div>
-                        <p>Total Milk</p>
+                        <span class="stats-icon">💧</span>
                         <h2 id="supplierTotalMilk">0 Ltr</h2>
+                        <p>Collection</p>
                     </div>
+
                 </div>
+
             </div>
 
+
+            <!-- FARM QUOTE -->
             <div class="quote-banner">
-                <h2>“Good Dairy Management<br>Leads to a Prosperous Farm”</h2>
-                <p>Healthy Animals • Quality Milk • Happy Farmers</p>
+                <h2>Healthy Cows<br>Healthy Farm</h2>
+                <p>Quality Milk • Healthy Animals</p>
             </div>
 
         </section>
 
-        <!-- ENTRY TYPE -->
+
+        <!-- ENTRY SECTION -->
         <section class="entry-section">
+
             <h2>Manage Dairy Entries</h2>
 
             <select id="entryType">
@@ -199,66 +297,128 @@
                 <option value="udhari">उधारी</option>
                 <option value="supplier">Supplier</option>
             </select>
+
         </section>
+
 
         <!-- UDHARI FORM -->
         <section class="entry-form" id="udhariForm" style="display:none;">
+
             <h2>उधारी एंट्री</h2>
 
             <form>
+
                 <input type="text" placeholder="नाम" required>
+
                 <input type="date" required>
-                <input type="number" placeholder="मोबाइल नंबर" required>
+
+                <input type="tel"
+                       placeholder="मोबाइल नंबर"
+                       maxlength="10"
+                       pattern="[0-9]{10}"
+                       required>
+
                 <input type="number" placeholder="सुबह का दूध">
+
                 <input type="number" placeholder="शाम का दूध">
+
                 <input type="number" placeholder="₹ प्रति लीटर रेट" required>
+
                 <button type="submit">Save Record</button>
+
             </form>
+
         </section>
+
 
         <!-- SUPPLIER FORM -->
         <section class="entry-form" id="supplierForm" style="display:none;">
+
             <h2>Supplier Entry</h2>
 
             <form>
+
                 <input type="text" placeholder="नाम" required>
+
                 <input type="date" required>
+
                 <input type="number" placeholder="सुबह का दूध" required>
+
                 <input type="number" placeholder="शाम का दूध" required>
+
                 <input type="number" placeholder="₹ Amount" required>
-                <input <input
-    type="tel"
-    id="supplierMobile"
-    name="mobile"
-    placeholder="WhatsApp Mobile Number"
-    maxlength="10"
-    pattern="[0-9]{10}"
-    required
->
+
+                <input type="tel"
+                       id="supplierMobile"
+                       name="mobile"
+                       placeholder="WhatsApp Mobile Number"
+                       maxlength="10"
+                       pattern="[0-9]{10}"
+                       required>
+
                 <button type="submit">Save Supplier</button>
+
             </form>
+
         </section>
 
+
+        <!-- SETTINGS -->
         <section id="settings"></section>
 
+
+        <!-- FOOTER -->
         <footer>
             © 2026 Shivalkar Natural Dairy Farm
         </footer>
 
     </main>
+
 </div>
+
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav class="mobile-bottom-nav">
+
+    <a href="/dashboard/dash.html" class="mobile-nav-item active">
+        <span>🏠</span>
+        <small>Home</small>
+    </a>
+
+    <a href="#reports" class="mobile-nav-item">
+        <span>📊</span>
+        <small>Reports</small>
+    </a>
+
+    <a href="#settings" class="mobile-nav-item">
+        <span>⚙️</span>
+        <small>Settings</small>
+    </a>
+
+    <a href="/home/home.html" class="mobile-nav-item">
+        <span>↪</span>
+        <small>Logout</small>
+    </a>
+
+</nav>
+
+
+<!-- SERVICE WORKER -->
 <script>
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/service-worker.js")
-                .then(() => {
-                    console.log("Shivalkar Dairy App Ready!");
-                })
-                .catch((error) => {
-                    console.error("Service Worker Error:", error);
-                });
-        });
-    }
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("/service-worker.js")
+
+            .then(() => console.log("Shivalkar Dairy App Ready!"))
+
+            .catch(error => console.error("Service Worker Error:", error));
+
+    });
+
+}
 </script>
+
 </body>
 </html>
