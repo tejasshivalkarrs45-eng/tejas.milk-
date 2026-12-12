@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const supplierForm = document.getElementById("supplierForm");
 const API_URL = "https://shivalkar-dairy-backend.onrender.com";
 const HOME_URL = "/home/home.html";
-const INDEX_URL = "/home/dashboard-index.html";
+const INDEX_URL = "/home/dashboard-login.html";
 
     // ===== DASHBOARD SESSION CHECK =====
     async function checkDashboardSession() {

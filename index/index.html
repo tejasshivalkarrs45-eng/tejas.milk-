@@ -4,14 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHIVALKAR NATURAL DAIRY FARM</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0b1f16">
-    <link rel="stylesheet" href="/index/login.css">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
+    <title>SHIVALKAR NATURAL DAIRY FARM</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b1f16">
+
+    <link rel="stylesheet" href="/index/login.css">
+    <link rel="stylesheet" href="/home/home.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="/home/home.js" defer></script>
 </head>
 
 <body>
@@ -20,6 +27,7 @@
     <div class="background-overlay"></div>
 
     <header class="top-header">
+
         <a href="#" class="brand">
             <span class="brand-icon">S</span>
             <span class="brand-name">SHIVALKAR</span>
@@ -29,6 +37,7 @@
             <span class="status-dot"></span>
             NATURAL DAIRY FARM
         </div>
+
     </header>
 
     <main class="hero-section">
@@ -41,14 +50,16 @@
                 <span></span>
             </div>
 
-            <p class="intro-text">A LEGACY OF FRESHNESS & TRUST</p>
+            <p class="intro-text">
+                A LEGACY OF FRESHNESS & TRUST
+            </p>
 
             <h1>
                 SHIVALKAR
                 <span>NATURAL DAIRY FARM</span>
             </h1>
 
-          <div class="title-divider">
+            <div class="title-divider">
                 <span></span>
                 <i>✦</i>
                 <span></span>
@@ -59,7 +70,8 @@
                 Rooted in care, committed to quality.
             </p>
 
-           <a href="/dashboard/dashboard.html" class="explore-button">
+            <!-- EXPLORE BUTTON : DIRECT POPUP -->
+            <a href="/home/dashboard-login.html" class="explore-button">
                 <span>EXPLORE OUR FARM</span>
                 <span class="arrow">↗</span>
             </a>
@@ -76,22 +88,82 @@
 
     </main>
 
+    <!-- EXISTING DASHBOARD LOGIN POPUP -->
+
+    <div class="dashboard-popup" id="dashboardPopup">
+
+        <div class="dashboard-popup-box">
+
+            <button type="button"
+                    class="popup-close"
+                    id="closeDashboardPopup"
+                    aria-label="Close">×</button>
+
+            <div class="popup-brand">
+
+                <div class="popup-logo">
+                    <span class="logo-drop">❧</span>
+                    <span class="logo-letter">S</span>
+                </div>
+
+                <h2>SHIVALKAR</h2>
+
+                <div class="popup-brand-line"></div>
+
+                <h3>NATURAL DAIRY FARM</h3>
+
+                <p class="popup-index-title">
+                    <span>✦</span> DASHBOARD INDEX <span>✦</span>
+                </p>
+
+            </div>
+
+            <form id="dashboardPopupForm">
+
+                <label for="dashboardPassword">
+                    Enter Dashboard Password
+                </label>
+
+                <input
+                    type="password"
+                    id="dashboardPassword"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" id="dashboardIndexButton">
+                    CHECK DASHBOARD INDEX
+                </button>
+
+                <p id="dashboardIndexMessage" role="status"></p>
+
+            </form>
+
+        </div>
+
+    </div>
+
     <footer class="footer">
         <span>© 2026 SHIVALKAR NATURAL DAIRY FARM</span>
         <span>MADE WITH CARE</span>
     </footer>
-<script>
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/service-worker.js")
-                .then(() => {
-                    console.log("Shivalkar Dairy App Ready!");
-                })
-                .catch((error) => {
-                    console.error("Service Worker Error:", error);
-                });
-        });
-    }
-</script>
+
+    <!-- SERVICE WORKER -->
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("/service-worker.js")
+                    .then(() => {
+                        console.log("Shivalkar Dairy App Ready!");
+                    })
+                    .catch((error) => {
+                        console.error("Service Worker Error:", error);
+                    });
+            });
+        }
+    </script>
+
 </body>
 </html>

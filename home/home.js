@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Dashboard links पर क्लिक करने से Popup खोलें
     if (popup && indexForm) {
 
-        document.querySelectorAll('a[href="/home/dashboard-index.html"]').forEach(link => {
+        document.querySelectorAll('a[href="/home/dashboard-login.html"]').forEach(link => {
 
             link.addEventListener("click", (event) => {
                 event.preventDefault();
