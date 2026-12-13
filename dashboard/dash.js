@@ -8,7 +8,8 @@ const API_URL = "https://shivalkar-dairy-backend.onrender.com";
 const HOME_URL = "/home/home.html";
 const INDEX_URL = "/home/dashboard-login.html";
 
-    // ===== DASHBOARD SESSION CHECK =====
+   
+    // ===== DASHBOARD SESSION CHECK + MONTHLY RECOVERY =====
     async function checkDashboardSession() {
         try {
             const response = await fetch(`${API_URL}/api/dashboard-check`, {
@@ -19,7 +20,32 @@ const INDEX_URL = "/home/dashboard-login.html";
 
             if (!response.ok) {
                 window.location.replace(INDEX_URL);
+                return;
             }
+
+            // SESSION SUCCESS - RECOVER CURRENT MONTH RECORDS
+            try {
+                const recoveryResponse = await fetch(
+                    `${API_URL}/api/records/recover-current-month`,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        cache: "no-store"
+                    }
+                );
+
+                const recoveryResult = await recoveryResponse.json();
+
+                if (recoveryResult.success) {
+                    console.log("MONTHLY RECOVERY SUCCESS:", recoveryResult);
+                } else {
+                    console.warn("MONTHLY RECOVERY FAILED:", recoveryResult);
+                }
+
+            } catch (recoveryError) {
+                console.error("RECOVERY CONNECTION ERROR:", recoveryError);
+            }
+
         } catch (error) {
             alert("Server से संपर्क नहीं हो पाया।");
             window.location.replace(INDEX_URL);
