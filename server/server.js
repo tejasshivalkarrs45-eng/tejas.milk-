@@ -1061,13 +1061,12 @@ app.post("/api/scheduler/milk-status", async (req, res) => {
         }
         await applyScheduledMilkStatus();
 
-       const dailyRecordResult = await generateDailyRegularRecords();
+       
 
 
 res.json({
     success: true,
-    message: "Scheduled Milk Status and Daily Record Check Completed",
-    dailyRecord: dailyRecordResult
+    message: "Scheduled Milk Status Check Completed"
 });
     } catch (error) {
         console.error("Scheduler API Error:", error);
@@ -1080,6 +1079,88 @@ res.json({
 });
 
 
+// MORNING MILK SCHEDULER API
+app.post("/api/scheduler/morning-entry", async (req, res) => {
+    try {
+        const secret = req.headers["x-scheduler-secret"];
+        const savedSecret = process.env.SCHEDULER_SECRET;
+
+        if (
+            !secret ||
+            !savedSecret ||
+            Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+            !crypto.timingSafeEqual(
+                Buffer.from(secret),
+                Buffer.from(savedSecret)
+            )
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        await applyScheduledMilkStatus();
+
+        const result = await generateMorningMilkRecords();
+
+        res.json({
+            success: true,
+            message: "Morning Milk Entry Completed",
+            data: result
+        });
+
+    } catch (error) {
+        console.error("Morning Scheduler Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Morning Entry Failed"
+        });
+    }
+});
+
+
+// EVENING MILK SCHEDULER API
+app.post("/api/scheduler/evening-entry", async (req, res) => {
+    try {
+        const secret = req.headers["x-scheduler-secret"];
+        const savedSecret = process.env.SCHEDULER_SECRET;
+
+        if (
+            !secret ||
+            !savedSecret ||
+            Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+            !crypto.timingSafeEqual(
+                Buffer.from(secret),
+                Buffer.from(savedSecret)
+            )
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        await applyScheduledMilkStatus();
+
+        const result = await generateEveningMilkRecords();
+
+        res.json({
+            success: true,
+            message: "Evening Milk Entry Completed",
+            data: result
+        });
+
+    } catch (error) {
+        console.error("Evening Scheduler Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Evening Entry Failed"
+        });
+    }
+});
 // APPLY SCHEDULED MILK STATUS
 async function applyScheduledMilkStatus() {
     try {
@@ -1281,6 +1362,228 @@ if (TEST_MODE) {
     }
 }
 
+ // MORNING ONLY MILK RECORD GENERATOR
+async function generateMorningMilkRecords() {
+    try {
+        const today = getIndiaDate();
+
+        const endOfToday = new Date(
+            today + "T23:59:59.999+05:30"
+        );
+
+        const customers = await Customer.find({
+            status: "Active",
+            milkStartDate: { $lte: endOfToday }
+        });
+
+        let created = 0;
+        let updated = 0;
+        let skipped = 0;
+
+        for (const customer of customers) {
+
+            const notTaken = await Record.find({
+                customerMongoId: String(customer._id),
+                date: today,
+                entryType: "notTaken"
+            });
+
+            const morningNotTaken = notTaken.some(
+                record => record.notTakenMorning === true
+            );
+
+            const morningStatus =
+                customer.morningStatus?.status || "Regular";
+
+            let morningMilk = Number(customer.morningMilk) || 0;
+
+            if (
+                ["Leave", "Absent"].includes(morningStatus) ||
+                morningNotTaken
+            ) {
+                morningMilk = 0;
+            } else if (morningStatus === "Reduced") {
+                morningMilk =
+                    Number(customer.morningStatus?.reducedQuantity) || 0;
+            }
+
+            let record = await Record.findOne({
+                customerMongoId: String(customer._id),
+                date: today,
+                entryType: "regular"
+            });
+
+            if (record) {
+                record.morningMilk = morningMilk;
+                record.totalMilk =
+                    morningMilk + (Number(record.eveningMilk) || 0);
+
+                record.totalAmount =
+                    record.totalMilk * (Number(record.rate) || 0);
+
+                await record.save();
+                updated++;
+            } else {
+                const rate = Number(customer.rate) || 0;
+
+                record = await Record.create({
+                    entryType: "regular",
+                    autoGenerated: true,
+
+                    customerId: customer.customerId,
+                    customerMongoId: String(customer._id),
+                    customerName: customer.name,
+
+                    date: today,
+
+                    morningMilk,
+                    eveningMilk: 0,
+
+                    totalMilk: morningMilk,
+                    rate,
+                    totalAmount: morningMilk * rate
+                });
+
+                created++;
+            }
+        }
+
+        console.log("MORNING MILK GENERATOR:", {
+            date: today,
+            customers: customers.length,
+            created,
+            updated,
+            skipped
+        });
+
+        return { date: today, created, updated, skipped };
+
+    } catch (error) {
+        console.error("MORNING MILK GENERATOR ERROR:", error);
+        throw error;
+    }
+}
+
+// EVENING ONLY MILK RECORD GENERATOR
+async function generateEveningMilkRecords() {
+    try {
+        const today = getIndiaDate();
+
+        const endOfToday = new Date(
+            today + "T23:59:59.999+05:30"
+        );
+
+        const customers = await Customer.find({
+            status: "Active",
+            milkStartDate: { $lte: endOfToday }
+        });
+
+        let created = 0;
+        let updated = 0;
+
+        for (const customer of customers) {
+
+            const notTaken = await Record.find({
+                customerMongoId: String(customer._id),
+                date: today,
+                entryType: "notTaken"
+            });
+
+            const eveningNotTaken = notTaken.some(
+                record => record.notTakenEvening === true
+            );
+
+            const eveningStatus =
+                customer.eveningStatus?.status || "Regular";
+
+            let eveningMilk =
+                Number(customer.eveningMilk) || 0;
+
+            if (
+                ["Leave", "Absent"].includes(eveningStatus) ||
+                eveningNotTaken
+            ) {
+                eveningMilk = 0;
+            } else if (eveningStatus === "Reduced") {
+                eveningMilk =
+                    Number(customer.eveningStatus?.reducedQuantity) || 0;
+            }
+
+            let record = await Record.findOne({
+                customerMongoId: String(customer._id),
+                date: today,
+                entryType: "regular"
+            });
+
+            const rate = Number(customer.rate) || 0;
+
+            if (record) {
+                record.eveningMilk = eveningMilk;
+
+                record.totalMilk =
+                    (Number(record.morningMilk) || 0) +
+                    eveningMilk;
+
+                record.totalAmount =
+                    record.totalMilk * (Number(record.rate) || rate);
+
+                await record.save();
+                updated++;
+
+            } else {
+                const morningStatus =
+                    customer.morningStatus?.status || "Regular";
+
+                let morningMilk =
+                    Number(customer.morningMilk) || 0;
+
+                if (["Leave", "Absent"].includes(morningStatus)) {
+                    morningMilk = 0;
+                } else if (morningStatus === "Reduced") {
+                    morningMilk =
+                        Number(customer.morningStatus?.reducedQuantity) || 0;
+                }
+
+                record = await Record.create({
+                    entryType: "regular",
+                    autoGenerated: true,
+
+                    customerId: customer.customerId,
+                    customerMongoId: String(customer._id),
+                    customerName: customer.name,
+
+                    date: today,
+
+                    morningMilk,
+                    eveningMilk,
+
+                    totalMilk: morningMilk + eveningMilk,
+                    rate,
+                    totalAmount: (morningMilk + eveningMilk) * rate
+                });
+
+                created++;
+            }
+        }
+
+        console.log("EVENING MILK GENERATOR:", {
+            date: today,
+            customers: customers.length,
+            created,
+            updated
+        });
+
+        return {
+            date: today,
+            created,
+            updated
+        };
+
+    } catch (error) {
+        console.error("EVENING MILK GENERATOR ERROR:", error);
+        throw error;
+    }
+}
 async function generateRegularRecordsForDate(date) {
     try {
         let created = 0;
@@ -1463,7 +1766,7 @@ async function recoverCurrentMonthRegularRecords() {
 
         for (
             let current = new Date(`${firstDay}T12:00:00+05:30`);
-            current <= new Date(`${today}T12:00:00+05:30`);
+           current < new Date(`${today}T12:00:00+05:30`);
             current.setDate(current.getDate() + 1)
         ) {
             const date = [
