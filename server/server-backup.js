@@ -67,20 +67,20 @@
 // // Dashboard page protection
 // app.use("/dashboard", (req, res, next) => {
 //     if (!isValidSession(req)) {
-//         return res.redirect("/home/dashboard-index.html");
+//         return res.redirect("/home/dashboard-login.html");
 //     }
 
 //     res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
 //     next();
 // });
 
-// // Login page
+// // index  page
 // app.get("/", (req, res) => {
 //     res.sendFile(path.join(__dirname, "../index/index.html"));
 // });
 
-// // Dashboard Login
-// app.post("/api/dashboard-login", (req, res) => {
+// // Dashboard index
+// app.post("/api/dashboard-index", (req, res) => {
 //     const enteredPassword = req.body.password;
 //     const correctPassword = process.env.DASHBOARD_PASSWORD;
 
@@ -156,10 +156,257 @@
 // // MongoDB Models
 // const Record = mongoose.models.Record ||
 //     mongoose.model("Record", recordSchema);
+//     // =====================================
+// // CUSTOMER BILLING SCHEMA
+// // =====================================
+// // =====================================
+// // CUSTOMER BILLING SCHEMA
+// // =====================================
+
+// const billSchema = new mongoose.Schema({
+
+//     billNumber: {
+//         type: String,
+//         required: true,
+//         unique: true
+//     },
+
+//     customerId: {
+//         type: mongoose.Schema.Types.ObjectId,
+//         ref: "Customer",
+//         required: true
+//     },
+
+//     customerCode: String,
+//     customerName: String,
+//     customerMobile: String,
+//     customerAddress: String,
+
+//     billType: {
+//         type: String,
+//         enum: ["Monthly", "Custom", "Final Settlement"],
+//         required: true
+//     },
+
+//     startDate: {
+//         type: Date,
+//         required: true
+//     },
+
+//     endDate: {
+//         type: Date,
+//         required: true
+//     },
+
+//     dailyDetails: [{
+//         date: Date,
+
+//         morning: {
+//             quantity: { type: Number, default: 0 },
+//             rate: { type: Number, default: 0 },
+//             amount: { type: Number, default: 0 },
+//             status: String
+//         },
+
+//         evening: {
+//             quantity: { type: Number, default: 0 },
+//             rate: { type: Number, default: 0 },
+//             amount: { type: Number, default: 0 },
+//             status: String
+//         },
+
+//         extraMilk: {
+//             quantity: { type: Number, default: 0 },
+//             rate: { type: Number, default: 0 },
+//             amount: { type: Number, default: 0 }
+//         },
+
+//         dailyTotal: { type: Number, default: 0 }
+//     }],
+
+//     regularMilkAmount: { type: Number, default: 0 },
+//     extraMilkAmount: { type: Number, default: 0 },
+//     notTakenDeduction: { type: Number, default: 0 },
+
+//     totalMilk: { type: Number, default: 0 },
+//     netMilkBill: { type: Number, default: 0 },
+
+//     deliveryCharges: { type: Number, default: 0 },
+
+//     previousBalance: { type: Number, default: 0 },
+
+//     payments: [{
+//         amount: { type: Number, required: true },
+//         paymentDate: { type: Date, default: Date.now },
+//         paymentMode: { type: String, default: "Cash" },
+//         note: String
+//     }],
+
+//     paymentReceived: { type: Number, default: 0 },
+
+//     advanceBalance: { type: Number, default: 0 },
+
+//     finalOutstanding: { type: Number, default: 0 },
+
+//     status: {
+//         type: String,
+//         enum: ["Generated", "Paid", "Partially Paid", "Unpaid", "Closed"],
+//         default: "Generated"
+//     },
+
+//     generatedAt: {
+//         type: Date,
+//         default: Date.now
+//     }
+
+// }, {
+//     timestamps: true
+// });
+
+// const Bill = mongoose.models.Bill ||
+//     mongoose.model("Bill", billSchema);
+//     // ================= CUSTOMER PAYMENT SCHEMA =================
+
+// const customerPaymentSchema = new mongoose.Schema({
+//     customerMongoId: {
+//         type: mongoose.Schema.Types.ObjectId,
+//         ref: "Customer",
+//         required: true
+//     },
+
+//     customerCode: {
+//         type: String,
+//         default: ""
+//     },
+
+//     customerName: {
+//         type: String,
+//         default: ""
+//     },
+
+//     amount: {
+//         type: Number,
+//         required: true,
+//         min: 0.01
+//     },
+
+//     paymentDate: {
+//         type: Date,
+//         default: Date.now
+//     },
+
+//     paymentMode: {
+//         type: String,
+//         enum: ["Cash", "UPI", "Other"],
+//         default: "Cash"
+//     },
+
+//     periodStart: {
+//         type: Date,
+//         default: null
+//     },
+
+//     periodEnd: {
+//         type: Date,
+//         default: null
+//     },
+
+//     periodLabel: {
+//         type: String,
+//         default: ""
+//     },
+
+//     note: {
+//         type: String,
+//         default: ""
+//     }
+
+// }, {
+//     timestamps: true
+// });
+
+// const CustomerPayment = mongoose.models.CustomerPayment ||
+//     mongoose.model("CustomerPayment", customerPaymentSchema);
+
+// // =====================================
+// // AUTO COUNTER SCHEMA
+// // =====================================
+
+// const counterSchema = new mongoose.Schema({
+//     name: {
+//         type: String,
+//         required: true,
+//         unique: true
+//     },
+
+//     sequence: {
+//         type: Number,
+//         default: 0
+//     }
+// });
+
+// const Counter = mongoose.models.Counter ||
+//     mongoose.model("Counter", counterSchema);
 
 // const Supplier = mongoose.models.Supplier ||
 //     mongoose.model("Supplier", supplierSchema);
 // // NEW CUSTOMER MODEL
+// // MORNING / EVENING MILK STATUS
+
+
+// const milkStatusSchema = new mongoose.Schema({
+//     status: {
+//         type: String,
+//         enum: ["Regular", "Leave", "Absent", "Reduced"],
+//         default: "Regular"
+//     },
+
+//     leaveStartDate: {
+//         type: Date,
+//         default: null
+//     },
+
+//     leaveEndDate: {
+//         type: Date,
+//         default: null
+//     },
+
+//     resumeDate: {
+//         type: Date,
+//         default: null
+//     },
+//     scheduledStatus: {
+//     type: String,
+//     enum: ["Leave", "Absent", "Reduced", null],
+//     default: null
+// },
+
+// scheduledStartDate: {
+//     type: Date,
+//     default: null
+// },
+
+//     reducedQuantity: {
+//         type: Number,
+//         default: null,
+//         min: 0
+//     },
+
+//     history: [{
+//         status: {
+//             type: String,
+//             enum: ["Regular", "Leave", "Absent", "Reduced"]
+//         },
+//         startDate: Date,
+//         endDate: Date,
+//         resumeDate: Date,
+//         quantity: Number,
+//         updatedAt: {
+//             type: Date,
+//             default: Date.now
+//         }
+//     }]
+// }, { _id: false });
 
 // const customerSchema = new mongoose.Schema({
 //     customerId: {
@@ -200,6 +447,16 @@
 //     milkStartDate: {
 //         type: Date,
 //         default: null
+//     },
+
+//     // SEPARATE MORNING AND EVENING STATUS
+//     morningStatus: {
+//         type: milkStatusSchema,
+//         default: () => ({})
+//     },
+//     eveningStatus: {
+//         type: milkStatusSchema,
+//         default: () => ({})
 //     },
 
 //     status: {
@@ -399,23 +656,22 @@
 //             });
 //         }
 
-//         let startDate = null;
+//      let startDate = customer.milkStartDate;
 
-//         if (milkStartDate) {
-//             startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
+// if (milkStartDate) {
+//     startDate = new Date(`${milkStartDate}T00:00:00.000Z`);
 
-//             if (
-//                 !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
-//                 Number.isNaN(startDate.getTime()) ||
-//                 startDate.toISOString().slice(0, 10) !== milkStartDate
-//             ) {
-//                 return res.status(400).json({
-//                     success: false,
-//                     message: "सही Milk Start Date दर्ज करें।"
-//                 });
-//             }
-//         }
-
+//     if (
+//         !/^\d{4}-\d{2}-\d{2}$/.test(milkStartDate) ||
+//         Number.isNaN(startDate.getTime()) ||
+//         startDate.toISOString().slice(0, 10) !== milkStartDate
+//     ) {
+//         return res.status(400).json({
+//             success: false,
+//             message: "सही Milk Start Date दर्ज करें।"
+//         });
+//     }
+// }
 //         customer.name = name.trim();
 //         customer.mobile = String(mobile || "").trim();
 //         customer.address = String(address || "").trim();
@@ -516,6 +772,1030 @@
 
 // const Customer = mongoose.models.Customer ||
 //     mongoose.model("Customer", customerSchema);
+
+
+// // NOTIFICATION MODEL
+
+// const notificationSchema = new mongoose.Schema({
+//     customerId: {
+//         type: mongoose.Schema.Types.ObjectId,
+//         ref: "Customer",
+//         required: true
+//     },
+//     customerName: {
+//         type: String,
+//         required: true
+//     },
+//    slot: {
+//     type: String,
+//     enum: ["morning", "evening", "both"],
+//     required: true
+// },
+//     type: {
+//         type: String,
+//         default: "Leave Expired"
+//     },
+//     message: {
+//         type: String,
+//         required: true
+//     },
+//     leaveEndDate: {
+//         type: Date,
+//         required: true
+//     },
+//     isRead: {
+//         type: Boolean,
+//         default: false
+//     },
+//     createdAt: {
+//         type: Date,
+//         default: Date.now
+//     }
+// });
+
+// // SAME LEAVE DUPLICATE NOTIFICATION रोकना
+
+// notificationSchema.index(
+//     { customerId: 1, slot: 1, leaveEndDate: 1, type: 1 },
+//     { unique: true }
+// );
+
+// const Notification = mongoose.models.Notification ||
+//     mongoose.model("Notification", notificationSchema);
+
+// // CUSTOMER MILK STATUS API
+// app.put("/api/customer/:id/milk-status", requireDashboard, async (req, res) => {
+//     try {
+//         const { id } = req.params;
+//         const { slot, status, startDate, endDate, quantity, resumeDate } = req.body;
+
+//         if (!mongoose.isValidObjectId(id)) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Customer ID सही नहीं है।"
+//             });
+//         }
+
+//         if (!["morning", "evening"].includes(slot)) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Morning या Evening चुनें।"
+//             });
+//         }
+
+//         if (!["Leave", "Absent", "Reduced", "Regular"].includes(status)) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "सही Milk Status चुनें।"
+//             });
+//         }
+
+//         function parseDate(value) {
+//             if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+//                 return null;
+//             }
+
+//             const date = new Date(`${value}T00:00:00.000Z`);
+
+//             if (
+//                 Number.isNaN(date.getTime()) ||
+//                 date.toISOString().slice(0, 10) !== value
+//             ) {
+//                 return null;
+//             }
+
+//             return date;
+//         }
+
+//         const customer = await Customer.findById(id);
+
+//         if (!customer) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Customer नहीं मिला।"
+//             });
+//         }
+
+//         const statusField = slot === "morning"
+//             ? "morningStatus"
+//             : "eveningStatus";
+
+//        if (!customer[statusField]) {
+//     customer[statusField] = {
+//         status: "Regular",
+//         history: []
+//     };
+// }
+
+// const currentStatus = customer[statusField];
+
+// if (!Array.isArray(currentStatus.history)) {
+//     currentStatus.history = [];
+// }
+
+//         let historyEntry = {
+//             status,
+//             updatedAt: new Date()
+//         };
+
+//         if (status === "Leave") {
+//             const from = parseDate(startDate);
+//             const to = parseDate(endDate);
+
+//             if (!from || !to || from > to) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: "Leave की सही Start और End Date दर्ज करें।"
+//                 });
+//             }
+// const today = new Date();
+// today.setUTCHours(0, 0, 0, 0);
+
+// currentStatus.leaveStartDate = from;
+// currentStatus.leaveEndDate = to;
+// currentStatus.resumeDate = null;
+// currentStatus.reducedQuantity = null;
+
+// if (from <= today) {
+//     currentStatus.status = "Leave";
+//     currentStatus.scheduledStatus = null;
+//     currentStatus.scheduledStartDate = null;
+// } else {
+//     currentStatus.scheduledStatus = "Leave";
+//     currentStatus.scheduledStartDate = from;
+// }
+
+//             historyEntry.startDate = from;
+//             historyEntry.endDate = to;
+//         }
+
+//         if (status === "Absent") {
+//     const from = parseDate(startDate);
+
+//     if (!from) {
+//         return res.status(400).json({
+//             success: false,
+//             message: "Absent की सही Start Date दर्ज करें।"
+//         });
+//     }
+
+//     const today = new Date();
+//     today.setUTCHours(0, 0, 0, 0);
+
+//     currentStatus.leaveStartDate = null;
+//     currentStatus.leaveEndDate = null;
+//     currentStatus.resumeDate = null;
+//     currentStatus.reducedQuantity = null;
+
+//     if (from <= today) {
+//         currentStatus.status = "Absent";
+//         currentStatus.scheduledStatus = null;
+//         currentStatus.scheduledStartDate = null;
+//     } else {
+//         currentStatus.scheduledStatus = "Absent";
+//         currentStatus.scheduledStartDate = from;
+//     }
+
+//     historyEntry.startDate = from;
+// }
+
+//      if (status === "Reduced") {
+//     const from = parseDate(startDate);
+//     const reduced = Number(quantity);
+
+//     if (
+//         !from ||
+//         quantity === undefined ||
+//         quantity === null ||
+//         quantity === "" ||
+//         !Number.isFinite(reduced) ||
+//         reduced < 0
+//     ) {
+//         return res.status(400).json({
+//             success: false,
+//             message: "Reduced Quantity और Start Date सही दर्ज करें।"
+//         });
+//     }
+
+//     const today = new Date();
+//     today.setUTCHours(0, 0, 0, 0);
+
+//     currentStatus.leaveStartDate = null;
+//     currentStatus.leaveEndDate = null;
+//     currentStatus.resumeDate = null;
+
+//     if (from <= today) {
+//         currentStatus.status = "Reduced";
+//         currentStatus.reducedQuantity = reduced;
+//         currentStatus.scheduledStatus = null;
+//         currentStatus.scheduledStartDate = null;
+//     } else {
+//         currentStatus.scheduledStatus = "Reduced";
+//         currentStatus.scheduledStartDate = from;
+//         currentStatus.reducedQuantity = reduced;
+//     }
+
+//     historyEntry.startDate = from;
+//     historyEntry.quantity = reduced;
+// }
+//         if (status === "Regular") {
+//             const resumed = parseDate(resumeDate);
+
+//             if (!resumed) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: "सही Resume Date दर्ज करें।"
+//                 });
+//             }
+
+//             currentStatus.status = "Regular";
+//             currentStatus.resumeDate = resumed;
+//             currentStatus.leaveStartDate = null;
+//             currentStatus.leaveEndDate = null;
+//             currentStatus.reducedQuantity = null;
+
+//             historyEntry.startDate = resumed;
+//             historyEntry.resumeDate = resumed;
+//         }
+
+//         currentStatus.history.push(historyEntry);
+
+//         customer.markModified(statusField);
+//         await customer.save();
+
+//         res.json({
+//             success: true,
+//             message: `${slot === "morning" ? "Morning" : "Evening"} Status Update हो गया।`,
+//             data: customer
+//         });
+
+//     } catch (err) {
+//         console.error("Milk Status Update Error:", err);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Milk Status Update नहीं हुआ।"
+//         });
+//     }
+// });
+
+// // SCHEDULED MILK STATUS API
+// app.post("/api/scheduler/milk-status", async (req, res) => {
+//     try {
+//         const secret = req.headers["x-scheduler-secret"];
+//         const savedSecret = process.env.SCHEDULER_SECRET;
+
+//         if (
+//             !secret ||
+//             !savedSecret ||
+//             Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+//             !crypto.timingSafeEqual(
+//                 Buffer.from(secret),
+//                 Buffer.from(savedSecret)
+//             )
+//         ) {
+//             return res.status(401).json({
+//                 success: false,
+//                 message: "Unauthorized"
+//             });
+//         }
+//         await applyScheduledMilkStatus();
+
+       
+
+
+// res.json({
+//     success: true,
+//     message: "Scheduled Milk Status Check Completed"
+// });
+//     } catch (error) {
+//         console.error("Scheduler API Error:", error);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Scheduler Check Failed"
+//         });
+//     }
+// });
+
+
+// // MORNING MILK SCHEDULER API
+// app.post("/api/scheduler/morning-entry", async (req, res) => {
+//     try {
+//         const secret = req.headers["x-scheduler-secret"];
+//         const savedSecret = process.env.SCHEDULER_SECRET;
+
+//         if (
+//             !secret ||
+//             !savedSecret ||
+//             Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+//             !crypto.timingSafeEqual(
+//                 Buffer.from(secret),
+//                 Buffer.from(savedSecret)
+//             )
+//         ) {
+//             return res.status(401).json({
+//                 success: false,
+//                 message: "Unauthorized"
+//             });
+//         }
+
+//         await applyScheduledMilkStatus();
+
+//         const result = await generateMorningMilkRecords();
+
+//         res.json({
+//             success: true,
+//             message: "Morning Milk Entry Completed",
+//             data: result
+//         });
+
+//     } catch (error) {
+//         console.error("Morning Scheduler Error:", error);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Morning Entry Failed"
+//         });
+//     }
+// });
+
+
+// // EVENING MILK SCHEDULER API
+// app.post("/api/scheduler/evening-entry", async (req, res) => {
+//     try {
+//         const secret = req.headers["x-scheduler-secret"];
+//         const savedSecret = process.env.SCHEDULER_SECRET;
+
+//         if (
+//             !secret ||
+//             !savedSecret ||
+//             Buffer.byteLength(secret) !== Buffer.byteLength(savedSecret) ||
+//             !crypto.timingSafeEqual(
+//                 Buffer.from(secret),
+//                 Buffer.from(savedSecret)
+//             )
+//         ) {
+//             return res.status(401).json({
+//                 success: false,
+//                 message: "Unauthorized"
+//             });
+//         }
+
+//         await applyScheduledMilkStatus();
+
+//         const result = await generateEveningMilkRecords();
+
+//         res.json({
+//             success: true,
+//             message: "Evening Milk Entry Completed",
+//             data: result
+//         });
+
+//     } catch (error) {
+//         console.error("Evening Scheduler Error:", error);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Evening Entry Failed"
+//         });
+//     }
+// });
+// // APPLY SCHEDULED MILK STATUS
+// async function applyScheduledMilkStatus() {
+//     try {
+//         const today = new Date();
+//         today.setUTCHours(0, 0, 0, 0);
+
+//         const customers = await Customer.find({
+//             $or: [
+//                 { "morningStatus.scheduledStartDate": { $lte: today } },
+//                 { "eveningStatus.scheduledStartDate": { $lte: today } }
+//             ]
+//         });
+
+//         for (const customer of customers) {
+//             for (const slot of ["morningStatus", "eveningStatus"]) {
+//                 const currentStatus = customer[slot];
+
+//                 if (
+//                     currentStatus &&
+//                     currentStatus.scheduledStatus &&
+//                     currentStatus.scheduledStartDate &&
+//                     new Date(currentStatus.scheduledStartDate) <= today
+//                 ) {
+//                     currentStatus.status = currentStatus.scheduledStatus;
+//                     currentStatus.scheduledStatus = null;
+//                     currentStatus.scheduledStartDate = null;
+//                 }
+//             }
+
+//             customer.markModified("morningStatus");
+//             customer.markModified("eveningStatus");
+
+//             await customer.save();
+//         }
+
+//         console.log("Scheduled Milk Status Check Completed");
+//     } catch (error) {
+//         console.error("Scheduled Milk Status Error:", error);
+//     }
+// }
+// // INDIA DATE (IST)
+// function getIndiaDate() {
+//     return new Intl.DateTimeFormat("en-CA", {
+//         timeZone: "Asia/Kolkata",
+//         year: "numeric",
+//         month: "2-digit",
+//         day: "2-digit"
+//     }).format(new Date());
+// }
+
+//  // AUTOMATIC DAILY REGULAR MILK RECORD GENERATOR
+// async function generateDailyRegularRecords() {
+//     try {
+//         const today = getIndiaDate();
+//         console.log("GENERATOR TODAY:", today);
+//         console.log("TEST MODE: Daily Generator Started");
+// console.log("India Date:", today);
+
+//         const endOfToday = new Date(
+//             today + "T23:59:59.999+05:30"
+//         );
+
+//         const customers = await Customer.find({
+//             status: "Active",
+//             milkStartDate: { $lte: endOfToday }
+//         });
+
+//         let created = 0;
+//         let skipped = 0;
+
+//         for (const customer of customers) {
+
+//             // CHECK EXISTING REGULAR RECORD
+//             const existingRecord = await Record.findOne({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "regular"
+//             });
+
+//             if (existingRecord) {
+//                 skipped++;
+//                 continue;
+//             }
+
+//             // CHECK NOT TAKEN ENTRY
+//             const notTaken = await Record.find({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "notTaken"
+//             });
+
+//             const morningNotTaken = notTaken.some(
+//                 record => record.notTakenMorning === true
+//             );
+
+//             const eveningNotTaken = notTaken.some(
+//                 record => record.notTakenEvening === true
+//             );
+
+//             // MORNING STATUS
+//             const morningStatus =
+//                 customer.morningStatus?.status || "Regular";
+
+//             let morningMilk = Number(customer.morningMilk) || 0;
+
+//             if (
+//                 ["Leave", "Absent"].includes(morningStatus) ||
+//                 morningNotTaken
+//             ) {
+//                 morningMilk = 0;
+//             } else if (morningStatus === "Reduced") {
+//                 morningMilk =
+//                     Number(customer.morningStatus?.reducedQuantity) || 0;
+//             }
+
+//             // EVENING STATUS
+//             const eveningStatus =
+//                 customer.eveningStatus?.status || "Regular";
+
+//             let eveningMilk = Number(customer.eveningMilk) || 0;
+
+//             if (
+//                 ["Leave", "Absent"].includes(eveningStatus) ||
+//                 eveningNotTaken
+//             ) {
+//                 eveningMilk = 0;
+//             } else if (eveningStatus === "Reduced") {
+//                 eveningMilk =
+//                     Number(customer.eveningStatus?.reducedQuantity) || 0;
+//             }
+
+//             // TOTAL CALCULATION
+//             const totalMilk = morningMilk + eveningMilk;
+//             const rate = Number(customer.rate) || 0;
+//             const totalAmount = totalMilk * rate;
+//             // TEST MODE: PREVIEW ONLY
+// console.log("DAILY RECORD PREVIEW:", {
+//     customer: customer.name,
+//     customerId: customer.customerId,
+//     date: today,
+//     morningMilk,
+//     eveningMilk,
+//     totalMilk,
+//     rate,
+//     totalAmount,
+//     savedToDatabase: false
+// });
+//             // TEST MODE: Database Save Block
+// const TEST_MODE = false;
+// if (TEST_MODE) {
+//     console.log("TEST MODE: Record Save Skipped");
+//     skipped++;
+//     continue;
+// }
+
+//             // SAVE DAILY RECORD
+//             await Record.create({
+//                 entryType: "regular",
+//                 autoGenerated: true,
+
+//                 customerId: customer.customerId,
+//                 customerMongoId: String(customer._id),
+//                 customerName: customer.name,
+
+//                 date: today,
+
+//                 morningMilk,
+//                 eveningMilk,
+//                 totalMilk,
+
+//                 rate,
+//                 totalAmount
+//             });
+
+//             created++;
+//         }
+
+//         console.log("DAILY REGULAR RECORD GENERATOR:", {
+//             date: today,
+//             customers: customers.length,
+//             created,
+//             skipped
+//         });
+
+//         return {
+//             date: today,
+//             customers: customers.length,
+//             created,
+//             skipped
+//         };
+
+//     } catch (error) {
+//         console.error(
+//             "DAILY REGULAR RECORD GENERATOR ERROR:",
+//             error
+//         );
+
+//         throw error;
+//     }
+// }
+
+//  // MORNING ONLY MILK RECORD GENERATOR
+// async function generateMorningMilkRecords() {
+//     try {
+//         const today = getIndiaDate();
+
+//         const endOfToday = new Date(
+//             today + "T23:59:59.999+05:30"
+//         );
+
+//         const customers = await Customer.find({
+//             status: "Active",
+//             milkStartDate: { $lte: endOfToday }
+//         });
+
+//         let created = 0;
+//         let updated = 0;
+//         let skipped = 0;
+
+//         for (const customer of customers) {
+
+//             const notTaken = await Record.find({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "notTaken"
+//             });
+
+//             const morningNotTaken = notTaken.some(
+//                 record => record.notTakenMorning === true
+//             );
+
+//             const morningStatus =
+//                 customer.morningStatus?.status || "Regular";
+
+//             let morningMilk = Number(customer.morningMilk) || 0;
+
+//             if (
+//                 ["Leave", "Absent"].includes(morningStatus) ||
+//                 morningNotTaken
+//             ) {
+//                 morningMilk = 0;
+//             } else if (morningStatus === "Reduced") {
+//                 morningMilk =
+//                     Number(customer.morningStatus?.reducedQuantity) || 0;
+//             }
+
+//             let record = await Record.findOne({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "regular"
+//             });
+
+//             if (record) {
+//                 record.morningMilk = morningMilk;
+//                 record.totalMilk =
+//                     morningMilk + (Number(record.eveningMilk) || 0);
+
+//                 record.totalAmount =
+//                     record.totalMilk * (Number(record.rate) || 0);
+
+//                 await record.save();
+//                 updated++;
+//             } else {
+//                 const rate = Number(customer.rate) || 0;
+
+//                 record = await Record.create({
+//                     entryType: "regular",
+//                     autoGenerated: true,
+
+//                     customerId: customer.customerId,
+//                     customerMongoId: String(customer._id),
+//                     customerName: customer.name,
+
+//                     date: today,
+
+//                     morningMilk,
+//                     eveningMilk: 0,
+
+//                     totalMilk: morningMilk,
+//                     rate,
+//                     totalAmount: morningMilk * rate
+//                 });
+
+//                 created++;
+//             }
+//         }
+
+//         console.log("MORNING MILK GENERATOR:", {
+//             date: today,
+//             customers: customers.length,
+//             created,
+//             updated,
+//             skipped
+//         });
+
+//         return { date: today, created, updated, skipped };
+
+//     } catch (error) {
+//         console.error("MORNING MILK GENERATOR ERROR:", error);
+//         throw error;
+//     }
+// }
+
+// // EVENING ONLY MILK RECORD GENERATOR
+// async function generateEveningMilkRecords() {
+//     try {
+//         const today = getIndiaDate();
+
+//         const endOfToday = new Date(
+//             today + "T23:59:59.999+05:30"
+//         );
+
+//         const customers = await Customer.find({
+//             status: "Active",
+//             milkStartDate: { $lte: endOfToday }
+//         });
+
+//         let created = 0;
+//         let updated = 0;
+
+//         for (const customer of customers) {
+
+//             const notTaken = await Record.find({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "notTaken"
+//             });
+
+//             const eveningNotTaken = notTaken.some(
+//                 record => record.notTakenEvening === true
+//             );
+
+//             const eveningStatus =
+//                 customer.eveningStatus?.status || "Regular";
+
+//             let eveningMilk =
+//                 Number(customer.eveningMilk) || 0;
+
+//             if (
+//                 ["Leave", "Absent"].includes(eveningStatus) ||
+//                 eveningNotTaken
+//             ) {
+//                 eveningMilk = 0;
+//             } else if (eveningStatus === "Reduced") {
+//                 eveningMilk =
+//                     Number(customer.eveningStatus?.reducedQuantity) || 0;
+//             }
+
+//             let record = await Record.findOne({
+//                 customerMongoId: String(customer._id),
+//                 date: today,
+//                 entryType: "regular"
+//             });
+
+//             const rate = Number(customer.rate) || 0;
+
+//             if (record) {
+//                 record.eveningMilk = eveningMilk;
+
+//                 record.totalMilk =
+//                     (Number(record.morningMilk) || 0) +
+//                     eveningMilk;
+
+//                 record.totalAmount =
+//                     record.totalMilk * (Number(record.rate) || rate);
+
+//                 await record.save();
+//                 updated++;
+
+//             } else {
+//                 const morningStatus =
+//                     customer.morningStatus?.status || "Regular";
+
+//                 let morningMilk =
+//                     Number(customer.morningMilk) || 0;
+
+//                 if (["Leave", "Absent"].includes(morningStatus)) {
+//                     morningMilk = 0;
+//                 } else if (morningStatus === "Reduced") {
+//                     morningMilk =
+//                         Number(customer.morningStatus?.reducedQuantity) || 0;
+//                 }
+
+//                 record = await Record.create({
+//                     entryType: "regular",
+//                     autoGenerated: true,
+
+//                     customerId: customer.customerId,
+//                     customerMongoId: String(customer._id),
+//                     customerName: customer.name,
+
+//                     date: today,
+
+//                     morningMilk,
+//                     eveningMilk,
+
+//                     totalMilk: morningMilk + eveningMilk,
+//                     rate,
+//                     totalAmount: (morningMilk + eveningMilk) * rate
+//                 });
+
+//                 created++;
+//             }
+//         }
+
+//         console.log("EVENING MILK GENERATOR:", {
+//             date: today,
+//             customers: customers.length,
+//             created,
+//             updated
+//         });
+
+//         return {
+//             date: today,
+//             created,
+//             updated
+//         };
+
+//     } catch (error) {
+//         console.error("EVENING MILK GENERATOR ERROR:", error);
+//         throw error;
+//     }
+// }
+// async function generateRegularRecordsForDate(date) {
+//     try {
+//         let created = 0;
+//         let skipped = 0;
+
+//         const endOfDate = new Date(
+//             date + "T23:59:59.999+05:30"
+//         );
+
+//         const customers = await Customer.find({
+//             status: "Active",
+//             milkStartDate: { $lte: endOfDate }
+//         });
+
+//         for (const customer of customers) {
+
+//             // Already existing regular record
+//             const existingRecord = await Record.findOne({
+//                 customerMongoId: String(customer._id),
+//                 date: date,
+//                 entryType: "regular"
+//             });
+
+//             if (existingRecord) {
+//                 skipped++;
+//                 continue;
+//             }
+
+//             // Milk status history for the selected date
+//             function getStatusForDate(slot) {
+//                 const current = customer[slot + "Status"];
+//                 const history = current?.history || [];
+
+//                 let status = "Regular";
+//                 let quantity = Number(customer[slot + "Milk"]) || 0;
+
+//                 const entries = [...history].sort((a, b) =>
+//                     String(a.startDate || "").localeCompare(
+//                         String(b.startDate || "")
+//                     )
+//                 );
+
+//                 for (const item of entries) {
+//                     if (!item.startDate || item.startDate > date) {
+//                         continue;
+//                     }
+
+//                     if (
+//                         item.endDate &&
+//                         date > item.endDate
+//                     ) {
+//                         continue;
+//                     }
+
+//                     status = item.status || "Regular";
+
+//                     if (status === "Reduced") {
+//                         quantity = Number(item.quantity) || 0;
+//                     } else if (status === "Regular") {
+//                         quantity =
+//                             Number(customer[slot + "Milk"]) || 0;
+//                     }
+//                 }
+
+//                 return { status, quantity };
+//             }
+
+//             const morning = getStatusForDate("morning");
+//             const evening = getStatusForDate("evening");
+
+//             let morningMilk = morning.quantity;
+//             let eveningMilk = evening.quantity;
+
+//             if (["Leave", "Absent"].includes(morning.status)) {
+//                 morningMilk = 0;
+//             }
+
+//             if (["Leave", "Absent"].includes(evening.status)) {
+//                 eveningMilk = 0;
+//             }
+
+//             // Date-specific extra status entries
+//             const notTaken = await Record.find({
+//                 customerMongoId: String(customer._id),
+//                 date: date,
+//                 entryType: "notTaken"
+//             });
+
+//             if (
+//                 notTaken.some(r => r.notTakenMorning === true)
+//             ) {
+//                 morningMilk = 0;
+//             }
+
+//             if (
+//                 notTaken.some(r => r.notTakenEvening === true)
+//             ) {
+//                 eveningMilk = 0;
+//             }
+
+//             const totalMilk = morningMilk + eveningMilk;
+//             const rate = Number(customer.rate) || 0;
+
+//             await Record.create({
+//                 entryType: "regular",
+//                 autoGenerated: true,
+//                 recoveryGenerated: true,
+
+//                 customerId: customer.customerId,
+//                 customerMongoId: String(customer._id),
+//                 customerName: customer.name,
+
+//                 date: date,
+//                 morningMilk,
+//                 eveningMilk,
+//                 totalMilk,
+//                 rate,
+//                 totalAmount: totalMilk * rate
+//             });
+
+//             created++;
+//         }
+
+//         return {
+//             date,
+//             customers: customers.length,
+//             created,
+//             skipped
+//         };
+
+//     } catch (error) {
+//         console.error(
+//             "RECOVERY DATE GENERATOR ERROR:",
+//             date,
+//             error
+//         );
+
+//         throw error;
+//     }
+// }
+
+
+// app.post(
+//     "/api/records/recover-current-month",
+//     requireDashboard,
+//     async (req, res) => {
+//         try {
+//             const result =
+//                 await recoverCurrentMonthRegularRecords();
+
+//             res.json({
+//                 success: true,
+//                 message: "Monthly records recovery completed",
+//                 ...result
+//             });
+
+//         } catch (error) {
+//             console.error("MONTHLY RECOVERY API ERROR:", error);
+
+//             res.status(500).json({
+//                 success: false,
+//                 message: "Monthly records recovery failed"
+//             });
+//         }
+//     }
+// );
+
+
+// async function recoverCurrentMonthRegularRecords() {
+//     try {
+//         const today = getIndiaDate();
+//         const [year, month] = today.split("-").map(Number);
+
+//         const firstDay = `${year}-${String(month).padStart(2, "0")}-01`;
+
+//         let created = 0;
+//         let skipped = 0;
+
+//         console.log("MONTHLY RECOVERY START:", firstDay, "TO", today);
+
+//         for (
+//             let current = new Date(`${firstDay}T12:00:00+05:30`);
+//            current < new Date(`${today}T12:00:00+05:30`);
+//             current.setDate(current.getDate() + 1)
+//         ) {
+//             const date = [
+//                 current.getFullYear(),
+//                 String(current.getMonth() + 1).padStart(2, "0"),
+//                 String(current.getDate()).padStart(2, "0")
+//             ].join("-");
+
+//             const result = await generateRegularRecordsForDate(date);
+
+//             created += result.created;
+//             skipped += result.skipped;
+//         }
+
+//         console.log("MONTHLY RECOVERY COMPLETE:", {
+//             firstDay,
+//             today,
+//             created,
+//             skipped
+//         });
+
+//         return { firstDay, today, created, skipped };
+
+//     } catch (error) {
+//         console.error("MONTHLY RECOVERY ERROR:", error);
+//         throw error;
+//     }
+// }
+
 // // NEW SUPPLIER PERSONAL ID MODEL
 // const supplierProfileSchema = new mongoose.Schema({
 //     name: {
@@ -638,16 +1918,182 @@
 // const Payment = mongoose.models.Payment ||
 //     mongoose.model("Payment", paymentSchema);
 
-// // Save Record
+// // GET ALL MILK RECORDS FOR CUSTOMER BILL
+// app.get("/api/record", requireDashboard, async (req, res) => {
+//     try {
+//         const records = await Record.find().sort({ date: 1 });
+
+//         res.json({
+//             success: true,
+//             data: records
+//         });
+
+//     } catch (err) {
+//         console.error("Get Records Error:", err);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Records Load Failed"
+//         });
+//     }
+// });
+
+//  // Save Record
 // app.post("/api/record", requireDashboard, async (req, res) => {
 //     try {
-//         const savedRecord = await Record.create(req.body);
+//         const recordData = req.body;
+
+//         // MILK STATUS MANAGEMENT
+//         if (recordData.entryType === "notTaken") {
+
+//             const {
+//                 customerMongoId,
+//                 customerId,
+//                 customerName,
+//                 date,
+//                 morningStatus,
+//                 eveningStatus,
+//                 morningReducedQuantity,
+//                 eveningReducedQuantity
+//             } = recordData;
+
+//             const allowedStatuses = [
+//                 "Leave",
+//                 "Absent",
+//                 "Not Taken",
+//                 "Reduced Milk"
+//             ];
+
+//             if (!customerMongoId || !date) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: "Customer और Date जरूरी हैं।"
+//                 });
+//             }
+
+//             // FIND CUSTOMER
+//             const customer = await Customer.findById(customerMongoId);
+
+//             if (!customer) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     message: "Customer नहीं मिला।"
+//                 });
+//             }
+
+//             // FIND EXISTING REGULAR RECORD
+//             let regularRecord = await Record.findOne({
+//                 customerMongoId: String(customerMongoId),
+//                 date: date,
+//                 entryType: "regular"
+//             });
+
+//             // CREATE DAILY RECORD IF NOT EXISTS
+//             if (!regularRecord) {
+//                 regularRecord = await Record.create({
+//                     entryType: "regular",
+//                     autoGenerated: true,
+//                     customerId: customer.customerId,
+//                     customerMongoId: String(customer._id),
+//                     customerName: customer.name,
+//                     date: date,
+//                     morningMilk: Number(customer.morningMilk) || 0,
+//                     eveningMilk: Number(customer.eveningMilk) || 0,
+//                     rate: Number(customer.rate) || 0
+//                 });
+//             }
+
+//             const rate = Number(regularRecord.rate) || 0;
+
+//             // APPLY MORNING STATUS
+//             if (morningStatus) {
+
+//                 if (!allowedStatuses.includes(morningStatus)) {
+//                     return res.status(400).json({
+//                         success: false,
+//                         message: "Morning Status गलत है।"
+//                     });
+//                 }
+
+//                 if (morningStatus === "Reduced Milk") {
+//                     const quantity = Number(morningReducedQuantity);
+
+//                     if (!Number.isFinite(quantity) || quantity < 0) {
+//                         return res.status(400).json({
+//                             success: false,
+//                             message: "Morning Reduced Quantity सही भरें।"
+//                         });
+//                     }
+
+//                     regularRecord.morningMilk = quantity;
+
+//                 } else {
+//                     regularRecord.morningMilk = 0;
+//                 }
+//             }
+
+//             // APPLY EVENING STATUS
+//             if (eveningStatus) {
+
+//                 if (!allowedStatuses.includes(eveningStatus)) {
+//                     return res.status(400).json({
+//                         success: false,
+//                         message: "Evening Status गलत है।"
+//                     });
+//                 }
+
+//                 if (eveningStatus === "Reduced Milk") {
+//                     const quantity = Number(eveningReducedQuantity);
+
+//                     if (!Number.isFinite(quantity) || quantity < 0) {
+//                         return res.status(400).json({
+//                             success: false,
+//                             message: "Evening Reduced Quantity सही भरें।"
+//                         });
+//                     }
+
+//                     regularRecord.eveningMilk = quantity;
+
+//                 } else {
+//                     regularRecord.eveningMilk = 0;
+//                 }
+//             }
+
+//             // RECALCULATE TOTAL
+//             regularRecord.totalMilk =
+//                 (Number(regularRecord.morningMilk) || 0) +
+//                 (Number(regularRecord.eveningMilk) || 0);
+
+//             regularRecord.totalAmount =
+//                 regularRecord.totalMilk * rate;
+
+//             await regularRecord.save();
+
+//             // SAVE STATUS HISTORY
+//             const savedRecord = await Record.create({
+//                 ...recordData,
+//                 entryType: "notTaken",
+//                 customerMongoId: String(customerMongoId),
+//                 customerId: customerId || customer.customerId,
+//                 customerName: customerName || customer.name
+//             });
+
+//             return res.json({
+//                 success: true,
+//                 message: "Milk Status सेव हुआ और Regular Record अपडेट हुआ।",
+//                 data: savedRecord
+//             });
+//         }
+
+//         // OTHER RECORDS
+//         const savedRecord = await Record.create(recordData);
 
 //         res.json({
 //             success: true,
 //             message: "Record Saved",
 //             data: savedRecord
 //         });
+
 //     } catch (err) {
 //         console.error("Record Error:", err);
 
@@ -657,21 +2103,128 @@
 //         });
 //     }
 // });
-
-// // Get Records
+// // Get All Milk Records for Bill Generation
 // app.get("/api/record", requireDashboard, async (req, res) => {
 //     try {
-//         const data = await Record.find().sort({ createdAt: -1 });
-//         res.json(data);
+//         const records = await Record.find().sort({ date: 1 });
+
+//         res.json({
+//             success: true,
+//             data: records
+//         });
 //     } catch (err) {
-//         console.error("Record Error:", err);
+//         console.error("Get Records Error:", err);
 
 //         res.status(500).json({
 //             success: false,
-//             message: "Record Load Failed"
+//             message: "Records Load Failed"
 //         });
 //     }
 // });
+
+//  // DELETE MILK STATUS / EXTRA MILK HISTORY
+// app.delete("/api/record/:id", requireDashboard, async (req, res) => {
+//     try {
+//         const historyRecord = await Record.findById(req.params.id);
+
+//         if (!historyRecord) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "History Record नहीं मिला।"
+//             });
+//         }
+
+//         // EXTRA MILK HISTORY DELETE
+//         if (historyRecord.entryType === "extra") {
+//             await Record.findByIdAndDelete(historyRecord._id);
+
+//             return res.json({
+//                 success: true,
+//                 message: "Extra Milk History Delete हो गई।"
+//             });
+//         }
+
+//         // केवल Milk Status History के लिए आगे का Recalculate
+//         if (historyRecord.entryType !== "notTaken") {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "यह History Record Delete नहीं कर सकते।"
+//             });
+//         }
+
+//         const customerMongoId = historyRecord.customerMongoId;
+//         const date = historyRecord.date;
+
+//         const customer = await Customer.findById(customerMongoId);
+
+//         if (!customer) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Customer नहीं मिला।"
+//             });
+//         }
+
+//         await Record.findByIdAndDelete(historyRecord._id);
+
+//         const regularRecord = await Record.findOne({
+//             customerMongoId: String(customer._id),
+//             date: date,
+//             entryType: "regular"
+//         });
+
+//         if (regularRecord) {
+//             let morningMilk = Number(customer.morningMilk) || 0;
+//             let eveningMilk = Number(customer.eveningMilk) || 0;
+
+//             const remainingHistory = await Record.find({
+//                 customerMongoId: String(customer._id),
+//                 date: date,
+//                 entryType: "notTaken"
+//             }).sort({ createdAt: 1, _id: 1 });
+
+//             for (const item of remainingHistory) {
+//                 if (item.morningStatus) {
+//                     morningMilk =
+//                         item.morningStatus === "Reduced Milk"
+//                             ? Number(item.morningReducedQuantity) || 0
+//                             : 0;
+//                 }
+
+//                 if (item.eveningStatus) {
+//                     eveningMilk =
+//                         item.eveningStatus === "Reduced Milk"
+//                             ? Number(item.eveningReducedQuantity) || 0
+//                             : 0;
+//                 }
+//             }
+
+//             const rate = Number(regularRecord.rate) || 0;
+
+//             regularRecord.morningMilk = morningMilk;
+//             regularRecord.eveningMilk = eveningMilk;
+//             regularRecord.totalMilk = morningMilk + eveningMilk;
+//             regularRecord.totalAmount = regularRecord.totalMilk * rate;
+
+//             await regularRecord.save();
+//         }
+
+//         res.json({
+//             success: true,
+//             message: "Milk Status History Delete हुई और Record Recalculate हुआ।"
+//         });
+
+//     } catch (err) {
+//         console.error("Delete Milk / History Error:", err);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "History Delete नहीं हो सकी।"
+//         });
+//     }
+// });
+
+
+
 
 //  // Delete Record
 // app.delete("/api/record/:id", requireDashboard, async (req, res) => {
@@ -1008,8 +2561,7 @@
 //         // कुल दूध और रकम अपने आप निकालना
 //         const totalMilk = morningMilk + eveningMilk;
 //         const amount = Number((totalMilk * currentRate).toFixed(2));
-
-//         const savedEntry = await MilkEntry.create({
+//        const savedEntry = await MilkEntry.create({
 //             supplierId: supplier._id,
 //             date: new Date(),
 //             morning: morningMilk,
@@ -1212,6 +2764,121 @@
 //     }
 // });
 
+// // ================= CUSTOMER PAYMENT SAVE API =================
+
+// app.post("/api/customer-payment", requireDashboard, async (req, res) => {
+//     try {
+//         const {
+//             customerMongoId,
+//             amount,
+//             paymentDate,
+//             paymentMode,
+//             periodStart,
+//             periodEnd,
+//             periodLabel,
+//             note
+//         } = req.body;
+
+//         if (!mongoose.isValidObjectId(customerMongoId)) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Customer ID सही नहीं है।"
+//             });
+//         }
+
+//         const paymentAmount = Number(amount);
+
+//         if (
+//             amount === undefined ||
+//             amount === null ||
+//             amount === "" ||
+//             !Number.isFinite(paymentAmount) ||
+//             paymentAmount <= 0
+//         ) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "कृपया सही Payment राशि दर्ज करें।"
+//             });
+//         }
+
+//         const customer = await Customer.findById(customerMongoId);
+
+//         if (!customer) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Customer नहीं मिला।"
+//             });
+//         }
+
+//         const savedPayment = await CustomerPayment.create({
+//             customerMongoId: customer._id,
+//             customerCode: customer.customerId || "",
+//             customerName: customer.name || "",
+//             amount: paymentAmount,
+//             paymentDate: paymentDate || new Date(),
+//             paymentMode: paymentMode || "Cash",
+//             periodStart: periodStart || null,
+//             periodEnd: periodEnd || null,
+//             periodLabel: periodLabel || "",
+//             note: note || ""
+//         });
+
+//         res.status(201).json({
+//             success: true,
+//             message: "Customer Payment सफलतापूर्वक सेव हो गया।",
+//             data: savedPayment
+//         });
+
+//     } catch (err) {
+//         console.error("Customer Payment Save Error:", err);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Customer Payment सेव नहीं हुआ।"
+//         });
+//     }
+// });
+
+// // ================= CUSTOMER PAYMENT HISTORY API =================
+
+// app.get("/api/customer-payment/:customerId", requireDashboard, async (req, res) => {
+//     try {
+//         const { customerId } = req.params;
+
+//         if (!mongoose.isValidObjectId(customerId)) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Customer ID सही नहीं है।"
+//             });
+//         }
+
+//         const customer = await Customer.findById(customerId);
+
+//         if (!customer) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Customer नहीं मिला।"
+//             });
+//         }
+
+//         const payments = await CustomerPayment.find({
+//             customerMongoId: customer._id
+//         }).sort({ paymentDate: -1 });
+
+//         res.json({
+//             success: true,
+//             data: payments
+//         });
+
+//     } catch (err) {
+//         console.error("Customer Payment History Error:", err);
+
+//         res.status(500).json({
+//             success: false,
+//             message: "Payment History प्राप्त नहीं हुई।"
+//         });
+//     }
+// });
 // // GET SUPPLIER PAYMENT HISTORY
 // app.get("/api/payment/:supplierId", requireDashboard, async (req, res) => {
 //     try {
@@ -1251,6 +2918,7 @@
 //         });
 //     }
 // });
+
 
 // // GET COMPLETE SUPPLIER ACCOUNT
 // app.get("/api/supplier-account/:supplierId", requireDashboard, async (req, res) => {
