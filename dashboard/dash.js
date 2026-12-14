@@ -223,9 +223,14 @@ const INDEX_URL = "/home/dashboard-login.html";
 });
 
 
+
+
+
     // =====================================
-    // SHIVALKAR DAIRY - NOTIFICATION SYSTEM
+    // SHIVALKAR DAIRY - MONGODB NOTIFICATION SYSTEM
     // =====================================
+
+    const NOTIFICATION_API_URL = "https://shivalkar-dairy-backend.onrender.com";
 
     const notificationPopup = document.getElementById("notificationPopup");
     const notificationList = document.getElementById("notificationList");
@@ -235,35 +240,45 @@ const INDEX_URL = "/home/dashboard-login.html";
 
     const notificationBell = document.querySelectorAll(".notification");
 
-    const NOTIFICATION_STORAGE_KEY = "shivalkar_dairy_notifications";
-
     let dairyNotifications = [];
 
-    // ===== LOAD SAVED NOTIFICATIONS =====
-    function loadNotifications() {
+    // ===== LOAD NOTIFICATIONS FROM MONGODB =====
+    async function loadNotifications() {
         try {
-            const savedNotifications = localStorage.getItem(NOTIFICATION_STORAGE_KEY);
+            const response = await fetch(
+                `${NOTIFICATION_API_URL}/api/dashboard-notifications`,
+                {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store"
+                }
+            );
 
-            dairyNotifications = savedNotifications
-                ? JSON.parse(savedNotifications)
-                : [];
+            if (!response.ok) {
+                throw new Error("Notifications load failed");
+            }
+
+            dairyNotifications = await response.json();
 
             if (!Array.isArray(dairyNotifications)) {
                 dairyNotifications = [];
             }
 
-        } catch (error) {
-            console.error("Notification Load Error:", error);
-            dairyNotifications = [];
-        }
-    }
+            renderNotifications();
 
-    // ===== SAVE NOTIFICATIONS =====
-    function saveNotifications() {
-        localStorage.setItem(
-            NOTIFICATION_STORAGE_KEY,
-            JSON.stringify(dairyNotifications)
-        );
+        } catch (error) {
+            console.error("MongoDB Notification Load Error:", error);
+
+            if (notificationList) {
+                notificationList.innerHTML = `
+                    <div class="notification-empty">
+                        <span>⚠️</span>
+                        <h3>Notifications Load Failed</h3>
+                        <p>Internet या Server कनेक्शन चेक करें।</p>
+                    </div>
+                `;
+            }
+        }
     }
 
     // ===== UPDATE BELL COUNT =====
@@ -284,7 +299,6 @@ const INDEX_URL = "/home/dashboard-login.html";
 
     // ===== RENDER NOTIFICATION LIST =====
     function renderNotifications() {
-
         if (!notificationList) return;
 
         notificationList.innerHTML = "";
@@ -303,7 +317,6 @@ const INDEX_URL = "/home/dashboard-login.html";
         }
 
         dairyNotifications.forEach(notification => {
-
             const item = document.createElement("div");
 
             item.className = "notification-item";
@@ -330,7 +343,10 @@ const INDEX_URL = "/home/dashboard-login.html";
             message.textContent = notification.message || "";
 
             const time = document.createElement("small");
-            time.textContent = notification.time || "";
+
+            time.textContent = notification.createdAt
+                ? new Date(notification.createdAt).toLocaleString("en-IN")
+                : "";
 
             content.appendChild(title);
             content.appendChild(message);
@@ -345,13 +361,29 @@ const INDEX_URL = "/home/dashboard-login.html";
             item.appendChild(status);
 
             // ===== CLICK TO MARK AS READ =====
-            item.addEventListener("click", function () {
+            item.addEventListener("click", async function () {
+                if (notification.isRead) return;
 
-                notification.isRead = true;
+                try {
+                    const response = await fetch(
+                        `${NOTIFICATION_API_URL}/api/dashboard-notifications/${notification._id}/read`,
+                        {
+                            method: "PATCH",
+                            credentials: "include"
+                        }
+                    );
 
-                saveNotifications();
-                renderNotifications();
+                    if (!response.ok) {
+                        throw new Error("Mark notification read failed");
+                    }
 
+                    notification.isRead = true;
+                    renderNotifications();
+
+                } catch (error) {
+                    console.error("Notification Read Error:", error);
+                    alert("Notification Read नहीं हो पाया।");
+                }
             });
 
             notificationList.appendChild(item);
@@ -360,38 +392,16 @@ const INDEX_URL = "/home/dashboard-login.html";
         updateNotificationCount();
     }
 
-    // ===== ADD NEW NOTIFICATION =====
-    function addDairyNotification(title, message, type = "general", icon = "🔔") {
-
-        const notification = {
-            id: Date.now().toString(),
-            title: title,
-            message: message,
-            type: type,
-            icon: icon,
-            time: new Date().toLocaleString("en-IN"),
-            isRead: false
-        };
-
-        dairyNotifications.unshift(notification);
-
-        saveNotifications();
-        renderNotifications();
-    }
-
     // ===== OPEN POPUP =====
     function openNotificationPopup() {
-
         if (!notificationPopup) return;
 
         notificationPopup.classList.add("active");
-
-        renderNotifications();
+        loadNotifications();
     }
 
     // ===== CLOSE POPUP =====
     function closeNotificationPopup() {
-
         if (!notificationPopup) return;
 
         notificationPopup.classList.remove("active");
@@ -399,119 +409,234 @@ const INDEX_URL = "/home/dashboard-login.html";
 
     // ===== BELL CLICK =====
     notificationBell.forEach(bell => {
-
         bell.style.cursor = "pointer";
 
         bell.addEventListener("click", function () {
             openNotificationPopup();
         });
-
     });
 
     // ===== CLOSE BUTTON =====
     if (closeNotification) {
-        closeNotification.addEventListener("click", closeNotificationPopup);
+        closeNotification.addEventListener(
+            "click",
+            closeNotificationPopup
+        );
     }
 
     // ===== CLICK OUTSIDE POPUP =====
     if (notificationPopup) {
-
         notificationPopup.addEventListener("click", function (e) {
-
             if (e.target === notificationPopup) {
                 closeNotificationPopup();
             }
-
         });
-
     }
 
     // ===== ESC KEY CLOSE =====
     document.addEventListener("keydown", function (e) {
-
         if (e.key === "Escape") {
             closeNotificationPopup();
         }
-
     });
 
     // ===== MARK ALL READ =====
     if (markAllReadBtn) {
+        markAllReadBtn.addEventListener("click", async function () {
+            try {
+                const response = await fetch(
+                    `${NOTIFICATION_API_URL}/api/dashboard-notifications/read-all`,
+                    {
+                        method: "PATCH",
+                        credentials: "include"
+                    }
+                );
 
-        markAllReadBtn.addEventListener("click", function () {
+                if (!response.ok) {
+                    throw new Error("Mark all read failed");
+                }
 
-            dairyNotifications.forEach(notification => {
-                notification.isRead = true;
-            });
+                dairyNotifications.forEach(notification => {
+                    notification.isRead = true;
+                });
 
-            saveNotifications();
-            renderNotifications();
+                renderNotifications();
 
+            } catch (error) {
+                console.error("Mark All Read Error:", error);
+                alert("सभी Notifications Read नहीं हुए।");
+            }
         });
-
     }
 
     // ===== CLEAR ALL NOTIFICATIONS =====
     if (clearAllNotificationsBtn) {
-
-        clearAllNotificationsBtn.addEventListener("click", function () {
-
+        clearAllNotificationsBtn.addEventListener("click", async function () {
             if (!confirm("क्या आप सभी Notifications हटाना चाहते हैं?")) {
                 return;
             }
 
-            dairyNotifications = [];
+            try {
+                const response = await fetch(
+                    `${NOTIFICATION_API_URL}/api/dashboard-notifications`,
+                    {
+                        method: "DELETE",
+                        credentials: "include"
+                    }
+                );
 
-            saveNotifications();
-            renderNotifications();
+                if (!response.ok) {
+                    throw new Error("Clear notifications failed");
+                }
 
+                dairyNotifications = [];
+                renderNotifications();
+
+            } catch (error) {
+                console.error("Clear Notifications Error:", error);
+                alert("Notifications हटाने में समस्या हुई।");
+            }
         });
-
     }
 
-    // ===== MONTH COMPLETION NOTIFICATION =====
-    function checkMonthCompletionNotification() {
-
-        const today = new Date();
-
-        // महीने के पहले दिन पिछले महीने की सूचना
-        if (today.getDate() !== 1) return;
-
-        const previousMonth = new Date(
-            today.getFullYear(),
-            today.getMonth() - 1,
-            1
-        );
-
-        const monthName = previousMonth.toLocaleString("en-IN", {
-            month: "long"
-        });
-
-        const year = previousMonth.getFullYear();
-
-        const notificationId = `month-complete-${year}-${previousMonth.getMonth()}`;
-
-        const alreadyExists = dairyNotifications.some(
-            notification => notification.id === notificationId
-        );
-
-        if (alreadyExists) return;
-
-        dairyNotifications.unshift({
-            id: notificationId,
-            title: `${monthName} Month Completed`,
-            message: `${monthName} ${year} का महीना पूरा हो गया है। Dairy Records और Bills चेक करें।`,
-            type: "month-complete",
-            icon: "📅",
-            time: new Date().toLocaleString("en-IN"),
-            isRead: false
-        });
-
-        saveNotifications();
-        renderNotifications();
-    }
-
-    // ===== INITIALIZE NOTIFICATIONS =====
+    // ===== INITIALIZE =====
     loadNotifications();
-    renderNotifications();
-    checkMonthCompletionNotification();
+
+
+
+
+
+
+
+    // =====================================
+// MOBILE PUSH NOTIFICATION SETUP
+// =====================================
+
+const enablePushBtn = document.getElementById("enablePushNotifications");
+
+const PUSH_PUBLIC_KEY = "BDN0TxJq3T7Dl0I8Emf5t-rB2jQbWlMObvGgYpwul-teZg37RPMfSIqsSaAskBf4gHzM-wCPuXjOM2U0OHNtPis";
+const PUSH_API_URL = "https://shivalkar-dairy-backend.onrender.com";
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = window.atob(base64);
+
+    return Uint8Array.from(
+        [...rawData].map(char => char.charCodeAt(0))
+    );
+}
+
+if (enablePushBtn) {
+    enablePushBtn.addEventListener("click", async function () {
+        try {
+            if (!("serviceWorker" in navigator)) {
+                alert("यह Browser Push Notifications Support नहीं करता।");
+                return;
+            }
+
+            if (!("PushManager" in window)) {
+                alert("Push Notifications उपलब्ध नहीं हैं।");
+                return;
+            }
+
+            if (!("Notification" in window)) {
+                alert("Notification API उपलब्ध नहीं है।");
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+
+            if (permission !== "granted") {
+                alert("Notification Permission Allow करें।");
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.register(
+                "/dashboard/service-worker.js"
+            );
+
+            await navigator.serviceWorker.ready;
+
+            let subscription = await registration.pushManager.getSubscription();
+
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(PUSH_PUBLIC_KEY)
+                });
+            }
+
+            const response = await fetch(
+                `${PUSH_API_URL}/api/push/subscribe`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        subscription: subscription,
+                        deviceName: navigator.userAgent
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Subscription Save Failed");
+            }
+
+            enablePushBtn.textContent = "🔔 Notifications Enabled";
+
+            alert("Mobile Push Notifications सफलतापूर्वक चालू हो गए! 🎉");
+
+        } catch (error) {
+            console.error("Push Notification Setup Error:", error);
+            alert("Push Setup Failed: " + error.message);
+        }
+    });
+}
+
+
+
+
+// =====================================
+// TEST MOBILE PUSH NOTIFICATION
+// =====================================
+
+const testPushBtn = document.getElementById("testPushNotification");
+
+if (testPushBtn) {
+    testPushBtn.addEventListener("click", async function () {
+        try {
+            const response = await fetch(
+                `${PUSH_API_URL}/api/push/test`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Push Test Failed");
+            }
+
+            alert("Test Push Notification भेज दी गई! 📲");
+
+        } catch (error) {
+            alert("Test Failed: " + error.message);
+            console.error(error);
+        }
+    });
+}

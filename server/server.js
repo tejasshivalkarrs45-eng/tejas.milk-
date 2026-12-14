@@ -1,3 +1,14 @@
+const cron = require("node-cron");
+const webpush = require("web-push");
+// =====================================
+// WEB PUSH CONFIGURATION
+// =====================================
+
+webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT,
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+);
 
 require("dotenv").config({
     path: __dirname + "/.env"
@@ -3188,6 +3199,306 @@ async function startServer() {
 
         console.log("MongoDB Connected Successfully!");
 
+
+        // =====================================
+// CREATE DASHBOARD NOTIFICATION
+// =====================================
+
+async function createDashboardNotification({
+    title,
+    message,
+    type = "general",
+    icon = "🔔",
+    notificationKey
+}) {
+    try {
+        if (notificationKey) {
+            const exists = await DashboardNotification.findOne({
+                notificationKey
+            });
+
+            if (exists) return exists;
+        }
+
+        return await DashboardNotification.create({
+            title,
+            message,
+            type,
+            icon,
+            notificationKey
+        });
+
+    } catch (error) {
+        console.error("Create Dashboard Notification Error:", error);
+    }
+}
+        // =====================================
+// DASHBOARD NOTIFICATION APIs
+// =====================================
+
+// GET ALL NOTIFICATIONS
+app.get("/api/dashboard-notifications", requireDashboard, async (req, res) => {
+    try {
+        const notifications = await DashboardNotification
+            .find()
+            .sort({ createdAt: -1 })
+            .limit(100);
+
+        res.json(notifications);
+    } catch (error) {
+        console.error("Notification Fetch Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Notifications fetch failed"
+        });
+    }
+});
+
+// MARK ALL NOTIFICATIONS AS READ
+app.patch("/api/dashboard-notifications/read-all", requireDashboard, async (req, res) => {
+    try {
+        await DashboardNotification.updateMany(
+            { isRead: false },
+            { $set: { isRead: true } }
+        );
+
+        res.json({
+            success: true,
+            message: "All notifications marked as read"
+        });
+    } catch (error) {
+        console.error("Mark All Read Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Mark all read failed"
+        });
+    }
+});
+
+// MARK SINGLE NOTIFICATION AS READ
+app.patch("/api/dashboard-notifications/:id/read", requireDashboard, async (req, res) => {
+    try {
+        const notification = await DashboardNotification.findByIdAndUpdate(
+            req.params.id,
+            { $set: { isRead: true } },
+            { new: true }
+        );
+
+        if (!notification) {
+            return res.status(404).json({
+                success: false,
+                message: "Notification not found"
+            });
+        }
+
+        res.json({
+            success: true,
+            notification
+        });
+    } catch (error) {
+        console.error("Single Notification Read Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Notification update failed"
+        });
+    }
+});
+
+// CLEAR ALL NOTIFICATIONS
+app.delete("/api/dashboard-notifications", requireDashboard, async (req, res) => {
+    try {
+        await DashboardNotification.deleteMany({});
+
+        res.json({
+            success: true,
+            message: "All notifications cleared"
+        });
+    } catch (error) {
+        console.error("Clear Notifications Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Clear notifications failed"
+        });
+    }
+});
+
+
+// =====================================
+// SAVE PUSH SUBSCRIPTION API
+// =====================================
+
+app.post("/api/push/subscribe", requireDashboard, async (req, res) => {
+    try {
+        const { subscription, deviceName } = req.body;
+
+        if (!subscription || !subscription.endpoint) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid push subscription"
+            });
+        }
+
+        await PushSubscription.findOneAndUpdate(
+            { endpoint: subscription.endpoint },
+            {
+                endpoint: subscription.endpoint,
+                subscription,
+                deviceName: deviceName || "Dairy Mobile"
+            },
+            { upsert: true, new: true }
+        );
+
+        res.json({
+            success: true,
+            message: "Push subscription saved"
+        });
+
+    } catch (error) {
+        console.error("Push Subscribe Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Push subscription save failed"
+        });
+    }
+});
+
+
+
+// =====================================
+// SEND PUSH NOTIFICATION API
+// =====================================
+
+app.post("/api/push/send", requireDashboard, async (req, res) => {
+    try {
+        const { title, message, icon } = req.body;
+
+        const subscriptions = await PushSubscription.find();
+
+        const payload = JSON.stringify({
+            title: title || "Shivalkar Natural Dairy Farm",
+            message: message || "आपके Dairy Dashboard में नया अपडेट है।",
+            icon: icon || "/dashboard/cow.png"
+        });
+
+        let sentCount = 0;
+
+        for (const item of subscriptions) {
+            try {
+                await webpush.sendNotification(
+                    item.subscription,
+                    payload
+                );
+
+                sentCount++;
+            } catch (pushError) {
+                console.error("Push Send Error:", pushError.statusCode);
+
+                if (pushError.statusCode === 404 || pushError.statusCode === 410) {
+                    await PushSubscription.deleteOne({
+                        _id: item._id
+                    });
+                }
+            }
+        }
+
+        res.json({
+            success: true,
+            sentCount,
+            message: "Push notifications processed"
+        });
+
+    } catch (error) {
+        console.error("Push Notification API Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Push notification send failed"
+        });
+    }
+});
+
+
+
+// =====================================
+// TEST PUSH NOTIFICATION API
+// =====================================
+
+app.post("/api/push/test", requireDashboard, async (req, res) => {
+    try {
+        const subscriptions = await PushSubscription.find();
+
+        const payload = JSON.stringify({
+            title: "Shivalkar Dairy 🐃",
+            message: "Mobile Push Notification सफलतापूर्वक चालू है!",
+            icon: "/dashboard/cow.png"
+        });
+
+        let sentCount = 0;
+
+        for (const item of subscriptions) {
+            try {
+                await webpush.sendNotification(
+                    item.subscription,
+                    payload
+                );
+
+                sentCount++;
+            } catch (error) {
+                console.error("Test Push Error:", error.statusCode);
+
+                if (error.statusCode === 404 || error.statusCode === 410) {
+                    await PushSubscription.deleteOne({ _id: item._id });
+                }
+            }
+        }
+
+        res.json({
+            success: true,
+            sentCount
+        });
+
+    } catch (error) {
+        console.error("Test Push API Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Test Push Failed"
+        });
+    }
+});
+
+
+// =====================================
+// DAILY DAIRY REMINDER PUSH NOTIFICATIONS
+// =====================================
+
+cron.schedule("0 8 * * *", async () => {
+    await sendPushNotification(
+        "Good Morning! 🌅",
+        "Please update today's dairy milk records and manage your daily entries."
+    );
+}, {
+    timezone: "Asia/Kolkata"
+});
+
+cron.schedule("0 12 * * *", async () => {
+    await sendPushNotification(
+        "Dairy Reminder! 🐄",
+        "Please check your records, customer entries, and pending dairy work."
+    );
+}, {
+    timezone: "Asia/Kolkata"
+});
+
+cron.schedule("0 20 * * *", async () => {
+    await sendPushNotification(
+        "Good Evening! 🌙",
+        "Please complete today's dairy records and check pending bills and payments."
+    );
+}, {
+    timezone: "Asia/Kolkata"
+});
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });
@@ -3198,3 +3509,121 @@ async function startServer() {
 }
 
 startServer();
+
+
+// =====================================
+// DASHBOARD NOTIFICATION MODEL
+// =====================================
+
+const DashboardNotificationSchema = new mongoose.Schema({
+    title: {
+        type: String,
+        required: true
+    },
+
+    message: {
+        type: String,
+        required: true
+    },
+
+    type: {
+        type: String,
+        default: "general"
+    },
+
+    icon: {
+        type: String,
+        default: "🔔"
+    },
+
+    isRead: {
+        type: Boolean,
+        default: false
+    },
+
+    notificationKey: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+const DashboardNotification = mongoose.model(
+    "DashboardNotification",
+    DashboardNotificationSchema
+);
+
+// =====================================
+// PUSH SUBSCRIPTION MODEL
+// =====================================
+
+const PushSubscriptionSchema = new mongoose.Schema({
+    endpoint: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    subscription: {
+        type: Object,
+        required: true
+    },
+
+    deviceName: {
+        type: String,
+        default: "Dairy Mobile"
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+const PushSubscription = mongoose.model(
+    "PushSubscription",
+    PushSubscriptionSchema
+);
+
+// =====================================
+// SEND PUSH NOTIFICATION TO ALL DEVICES
+// =====================================
+
+async function sendPushNotification(title, message) {
+    try {
+        const subscriptions = await PushSubscription.find({});
+
+        const payload = JSON.stringify({
+            title: title,
+            message: message,
+            icon: "/dashboard/cow.png"
+        });
+
+        for (const item of subscriptions) {
+            try {
+                await webpush.sendNotification(
+                    item.subscription,
+                    payload
+                );
+            } catch (error) {
+                console.error("Push Send Error:", error.statusCode);
+
+                if (error.statusCode === 404 || error.statusCode === 410) {
+                    await PushSubscription.deleteOne({
+                        endpoint: item.endpoint
+                    });
+                }
+            }
+        }
+
+        console.log("Daily Push Reminder Sent:", title);
+
+    } catch (error) {
+        console.error("Push Notification Error:", error);
+    }
+}

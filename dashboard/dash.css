@@ -1722,3 +1722,43 @@ tbody tr:hover {
         font-size: 10px;
     }
 }
+
+
+/* =====================================
+   MOBILE PUSH NOTIFICATION BUTTON
+===================================== */
+
+.enable-push-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #0f9b58, #075e35);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 120, 60, 0.35);
+    transition: 0.3s ease;
+}
+
+.enable-push-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 120, 60, 0.45);
+}
+
+.enable-push-btn:active {
+    transform: scale(0.96);
+}
+
+@media (max-width: 600px) {
+    .enable-push-btn {
+        bottom: 15px;
+        right: 15px;
+        padding: 12px 18px;
+        font-size: 12px;
+    }
+}
