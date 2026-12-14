@@ -403,6 +403,61 @@
 </nav>
 
 
+<!-- =====================================
+     PREMIUM NOTIFICATION POPUP
+===================================== -->
+
+<div class="notification-popup" id="notificationPopup">
+
+    <div class="notification-container">
+
+        <!-- HEADER -->
+        <div class="notification-header">
+
+            <div class="notification-title">
+                <h2>🔔 Notifications</h2>
+                <p>Shivalkar Natural Dairy Farm Updates</p>
+            </div>
+
+            <button class="notification-close" id="closeNotification">
+                ✕
+            </button>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="notification-actions">
+
+            <button class="mark-read-btn" id="markAllRead">
+                ✓ Mark All Read
+            </button>
+
+            <button class="clear-notification-btn" id="clearAllNotifications">
+                🗑 Clear All
+            </button>
+
+        </div>
+
+        <!-- NOTIFICATION LIST -->
+        <div class="notification-list" id="notificationList">
+
+            <div class="notification-empty">
+                <span>🔔</span>
+                <h3>No Notifications</h3>
+                <p>All dairy farm updates will appear here.</p>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="notification-footer">
+            Shivalkar Natural Dairy Farm • Smart Dairy Management
+        </div>
+
+    </div>
+
+</div>
+
 <!-- SERVICE WORKER -->
 <script>
 if ("serviceWorker" in navigator) {
