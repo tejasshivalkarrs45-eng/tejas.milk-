@@ -3,6 +3,14 @@ const webpush = require("web-push");
 // =====================================
 // WEB PUSH CONFIGURATION
 // =====================================
+console.log("VAPID SUBJECT:", process.env.VAPID_SUBJECT);
+console.log("PUBLIC KEY LENGTH:", process.env.VAPID_PUBLIC_KEY?.length);
+console.log(
+    "PUBLIC KEY DECODED LENGTH:",
+    Buffer.from(process.env.VAPID_PUBLIC_KEY || "", "base64url").length
+);
+console.log("PRIVATE KEY PRESENT:", !!process.env.VAPID_PRIVATE_KEY);
+
 
 webpush.setVapidDetails(
     process.env.VAPID_SUBJECT,
