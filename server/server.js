@@ -3386,26 +3386,35 @@ app.post("/api/push/subscribe", requireDashboard, async (req, res) => {
 
 app.post("/api/push/test", requireDashboard, async (req, res) => {
     try {
-        await sendPushNotification(
+        const result = await sendPushNotification(
             "Test Notification 🐄",
             "Shivalkar Dairy की Push Notification सफलतापूर्वक टेस्ट हो रही है।"
         );
 
+        if (result.success === 0) {
+            return res.status(502).json({
+                success: false,
+                message: "Push Notification Failed",
+                result
+            });
+        }
+
         res.json({
             success: true,
-            message: "Test Push Notification Sent"
+            message: "Push Notification Sent",
+            result
         });
 
     } catch (error) {
-        console.error("Test Push Error:", error);
+        console.error("Test Push Error:", error.message);
 
         res.status(500).json({
             success: false,
-            message: "Test Push Failed"
+            message: "Test Push Failed",
+            error: error.message
         });
     }
 });
-
 
 // =====================================
 // SEND PUSH NOTIFICATION API
@@ -3669,62 +3678,71 @@ const PushSubscription = mongoose.model(
 
 
 async function sendPushNotification(title, message) {
-    try {
-        const subscriptions = await PushSubscription.find({});
+    const subscriptions = await PushSubscription.find({});
 
-        console.log("Total Push Subscriptions:", subscriptions.length);
+    console.log("Total Push Subscriptions:", subscriptions.length);
 
-        if (subscriptions.length === 0) {
-            console.log("No Push Subscribers Found!");
-            return;
-        }
+    if (subscriptions.length === 0) {
+        return {
+            total: 0,
+            success: 0,
+            failed: 0,
+            errors: ["No Push Subscribers Found"]
+        };
+    }
 
-        const payload = JSON.stringify({
-            title: title,
-            message: message,
-            icon: "/dashboard/cow.png"
-        });
+    const payload = JSON.stringify({
+        title,
+        message,
+        icon: "/dashboard/cow.png"
+    });
 
-        let successCount = 0;
-        let errorCount = 0;
+    let successCount = 0;
+    let errorCount = 0;
+    const errors = [];
 
-        for (const item of subscriptions) {
-            try {
-                const response = await webpush.sendNotification(
-                    item.subscription,
-                    payload
-                );
+    for (const item of subscriptions) {
+        try {
+            const response = await webpush.sendNotification(
+                item.subscription,
+                payload
+            );
 
-                successCount++;
+            successCount++;
 
-                console.log("Push Accepted:", response.statusCode);
+            console.log("Push Accepted:", response.statusCode);
 
-            } catch (error) {
-                errorCount++;
+        } catch (error) {
+            errorCount++;
 
-                console.error("Push Send Failed:", {
-                    statusCode: error.statusCode,
-                    message: error.message,
+            console.error("Push Send Failed:", {
+                statusCode: error.statusCode,
+                message: error.message
+            });
+
+            errors.push({
+                statusCode: error.statusCode || 500,
+                message: error.message
+            });
+
+            if (error.statusCode === 404 || error.statusCode === 410) {
+                await PushSubscription.deleteOne({
                     endpoint: item.endpoint
                 });
 
-                if (error.statusCode === 404 || error.statusCode === 410) {
-                    await PushSubscription.deleteOne({
-                        endpoint: item.endpoint
-                    });
-
-                    console.log("Expired Subscription Deleted");
-                }
+                console.log("Expired Subscription Deleted");
             }
         }
-
-        console.log("Push Result:", {
-            total: subscriptions.length,
-            success: successCount,
-            failed: errorCount
-        });
-
-    } catch (error) {
-        console.error("Push Notification Error:", error.message);
     }
+
+    const result = {
+        total: subscriptions.length,
+        success: successCount,
+        failed: errorCount,
+        errors
+    };
+
+    console.log("Push Result:", result);
+
+    return result;
 }
