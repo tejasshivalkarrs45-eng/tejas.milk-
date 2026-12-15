@@ -3439,49 +3439,80 @@ app.post("/api/push/send", requireDashboard, async (req, res) => {
 // TEST PUSH NOTIFICATION API
 // =====================================
 
-app.post("/api/push/test", requireDashboard, async (req, res) => {
+
+app.post("/api/push/send", requireDashboard, async (req, res) => {
     try {
+        const { title, message, icon } = req.body;
+
         const subscriptions = await PushSubscription.find();
 
+        console.log("Push Subscribers Found:", subscriptions.length);
+
+        if (subscriptions.length === 0) {
+            return res.json({
+                success: false,
+                sentCount: 0,
+                failedCount: 0,
+                message: "No Push Subscribers Found"
+            });
+        }
+
         const payload = JSON.stringify({
-            title: "Shivalkar Dairy 🐃",
-            message: "Mobile Push Notification सफलतापूर्वक चालू है!",
-            icon: "/dashboard/cow.png"
+            title: title || "Shivalkar Natural Dairy Farm",
+            message: message || "आपके Dairy Dashboard में नया अपडेट है।",
+            icon: icon || "/dashboard/cow.png"
         });
 
         let sentCount = 0;
+        let failedCount = 0;
 
         for (const item of subscriptions) {
             try {
-                await webpush.sendNotification(
+                const response = await webpush.sendNotification(
                     item.subscription,
                     payload
                 );
 
                 sentCount++;
-            } catch (error) {
-                console.error("Test Push Error:", error.statusCode);
 
-                if (error.statusCode === 404 || error.statusCode === 410) {
-                    await PushSubscription.deleteOne({ _id: item._id });
+                console.log("Push Accepted:", response.statusCode);
+
+            } catch (pushError) {
+                failedCount++;
+
+                console.error("Push Send Error:", {
+                    statusCode: pushError.statusCode,
+                    message: pushError.message
+                });
+
+                if (pushError.statusCode === 404 || pushError.statusCode === 410) {
+                    await PushSubscription.deleteOne({
+                        _id: item._id
+                    });
                 }
             }
         }
 
         res.json({
-            success: true,
-            sentCount
+            success: sentCount > 0,
+            sentCount,
+            failedCount,
+            total: subscriptions.length,
+            message: sentCount > 0
+                ? "Push Service Accepted Notification"
+                : "All Push Notifications Failed"
         });
 
     } catch (error) {
-        console.error("Test Push API Error:", error);
+        console.error("Push Notification API Error:", error);
 
         res.status(500).json({
             success: false,
-            message: "Test Push Failed"
+            message: "Push notification send failed"
         });
     }
 });
+
 
 
 // =====================================
@@ -3609,9 +3640,17 @@ const PushSubscription = mongoose.model(
 // SEND PUSH NOTIFICATION TO ALL DEVICES
 // =====================================
 
+
 async function sendPushNotification(title, message) {
     try {
         const subscriptions = await PushSubscription.find({});
+
+        console.log("Total Push Subscriptions:", subscriptions.length);
+
+        if (subscriptions.length === 0) {
+            console.log("No Push Subscribers Found!");
+            return;
+        }
 
         const payload = JSON.stringify({
             title: title,
@@ -3619,26 +3658,46 @@ async function sendPushNotification(title, message) {
             icon: "/dashboard/cow.png"
         });
 
+        let successCount = 0;
+        let errorCount = 0;
+
         for (const item of subscriptions) {
             try {
-                await webpush.sendNotification(
+                const response = await webpush.sendNotification(
                     item.subscription,
                     payload
                 );
+
+                successCount++;
+
+                console.log("Push Accepted:", response.statusCode);
+
             } catch (error) {
-                console.error("Push Send Error:", error.statusCode);
+                errorCount++;
+
+                console.error("Push Send Failed:", {
+                    statusCode: error.statusCode,
+                    message: error.message,
+                    endpoint: item.endpoint
+                });
 
                 if (error.statusCode === 404 || error.statusCode === 410) {
                     await PushSubscription.deleteOne({
                         endpoint: item.endpoint
                     });
+
+                    console.log("Expired Subscription Deleted");
                 }
             }
         }
 
-        console.log("Daily Push Reminder Sent:", title);
+        console.log("Push Result:", {
+            total: subscriptions.length,
+            success: successCount,
+            failed: errorCount
+        });
 
     } catch (error) {
-        console.error("Push Notification Error:", error);
+        console.error("Push Notification Error:", error.message);
     }
 }
