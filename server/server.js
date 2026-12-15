@@ -1,26 +1,33 @@
-const cron = require("node-cron");
-const webpush = require("web-push");
-// =====================================
-// WEB PUSH CONFIGURATION
-// =====================================
-console.log("VAPID SUBJECT:", process.env.VAPID_SUBJECT);
-console.log("PUBLIC KEY LENGTH:", process.env.VAPID_PUBLIC_KEY?.length);
-console.log(
-    "PUBLIC KEY DECODED LENGTH:",
-    Buffer.from(process.env.VAPID_PUBLIC_KEY || "", "base64url").length
-);
-console.log("PRIVATE KEY PRESENT:", !!process.env.VAPID_PRIVATE_KEY);
-
-
-webpush.setVapidDetails(
-    process.env.VAPID_SUBJECT,
-    process.env.VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY
-);
 
 require("dotenv").config({
     path: __dirname + "/.env"
 });
+
+const cron = require("node-cron");
+const webpush = require("web-push");
+
+// =====================================
+// WEB PUSH CONFIGURATION
+// =====================================
+
+const vapidPublicKey = process.env.VAPID_PUBLIC_KEY.trim();
+
+console.log("VAPID SUBJECT:", process.env.VAPID_SUBJECT);
+console.log("KEY LENGTH:", vapidPublicKey.length);
+console.log("KEY FORMAT VALID:", /^[A-Za-z0-9_-]+$/.test(vapidPublicKey));
+console.log(
+    "KEY DECODED LENGTH:",
+    Buffer.from(vapidPublicKey, "base64url").length
+);
+console.log("PRIVATE KEY PRESENT:", !!process.env.VAPID_PRIVATE_KEY);
+
+webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT,
+    vapidPublicKey,
+    process.env.VAPID_PRIVATE_KEY.trim()
+);
+
+
 const cors = require("cors");
 
 const express = require("express");
