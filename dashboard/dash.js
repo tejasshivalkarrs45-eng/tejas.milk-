@@ -626,7 +626,9 @@ if (testPushBtn) {
                 }
             );
 
-            const result = await response.json();
+            const text = await response.text();
+console.log("Push API Response:", response.status, text);
+const result = JSON.parse(text);
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || "Push Test Failed");
