@@ -514,7 +514,7 @@ const INDEX_URL = "/home/dashboard-login.html";
 
 const enablePushBtn = document.getElementById("enablePushNotifications");
 
-const PUSH_PUBLIC_KEY = "BF71WUFYZOgK2-E0ubdHkk3Frr1e-knZg47TCctk6kYvmy0nW9PqvC5ECZsMCdrkoDCdJDuFZRuZquVpneL-8ak";
+const PUSH_PUBLIC_KEY = "BFDti0wxSu-M8Bn2mu52Cw3CU_6ougVkK3dGDiD1oXRUyy55pNFPacsfwyRdHz46N65-lkdsK2oadizJm21hIMQ";
 const PUSH_API_URL = "https://shivalkar-dairy-backend.onrender.com";
 
 function urlBase64ToUint8Array(base64String) {
