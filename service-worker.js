@@ -74,3 +74,25 @@ self.addEventListener("fetch", (event) => {
             })
     );
 });
+
+// PUSH NOTIFICATION
+self.addEventListener("push", (event) => {
+    let data = {};
+
+    if (event.data) {
+        data = event.data.json();
+    }
+
+    const options = {
+        body: data.message || "Dairy Dashboard में नया अपडेट है।",
+        icon: data.icon || "/dashboard/cow.png",
+        badge: "/app-icon.png"
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(
+            data.title || "Shivalkar Natural Dairy Farm",
+            options
+        )
+    );
+});
