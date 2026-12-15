@@ -3381,6 +3381,33 @@ app.post("/api/push/subscribe", requireDashboard, async (req, res) => {
 
 
 // =====================================
+// TEST PUSH NOTIFICATION
+// =====================================
+
+app.post("/api/push/test", requireDashboard, async (req, res) => {
+    try {
+        await sendPushNotification(
+            "Test Notification 🐄",
+            "Shivalkar Dairy की Push Notification सफलतापूर्वक टेस्ट हो रही है।"
+        );
+
+        res.json({
+            success: true,
+            message: "Test Push Notification Sent"
+        });
+
+    } catch (error) {
+        console.error("Test Push Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Test Push Failed"
+        });
+    }
+});
+
+
+// =====================================
 // SEND PUSH NOTIFICATION API
 // =====================================
 
