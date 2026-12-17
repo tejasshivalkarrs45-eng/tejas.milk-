@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finance | Shivalkar Dairy</title>
+
+    <link rel="stylesheet" href="finance.css">
+    <script src="finance.js" defer></script>
+</head>
+
+<body>
+
+
+
+<header class="finance-header">
+
+    <div class="brand">
+        <div class="brand-logo">🐄</div>
+        <div>
+            <h2>SHIVALKAR <span>DAIRY</span></h2>
+            <p>Finance Management</p>
+        </div>
+    </div>
+
+    <nav class="nav-links" id="navLinks">
+        <a href="../home/home.html">Home</a>
+        <a href="../dashboard/dashboard.html">Dashboard</a>
+        <a href="../record/record.html">Records</a>
+        <a href="finance.html" class="active">Finance</a>
+    </nav>
+
+    <div class="nav-actions">
+
+        <button class="nav-icon" id="themeToggle" title="Change Theme">
+            ☀
+        </button>
+
+        <button class="nav-icon notification-btn" title="Notifications">
+            ♢
+            <span class="notification-dot"></span>
+        </button>
+
+        <div class="profile-menu">
+            <button class="profile-btn" id="profileBtn">
+                <span class="profile-avatar">T</span>
+                <span class="profile-text">Admin</span>
+                <span>⌄</span>
+            </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <p>Administrator</p>
+                <a href="../dashboard/dashboard.html">Dashboard</a>
+                <a href="#">Settings</a>
+            </div>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle">☰</button>
+
+    </div>
+</header>
+
+  
+    <main class="finance-container">
+
+        <section class="finance-top">
+            <div>
+                <h1>Finance Overview</h1>
+                <p>Manage your dairy finances</p>
+            </div>
+
+            <div class="finance-options">
+                <button id="customerBtn" class="option-btn active">
+                    <span>♙</span> Customer
+                </button>
+
+                <button id="supplierBtn" class="option-btn">
+                    <span>♧</span> Supplier
+                </button>
+            </div>
+        </section>
+
+        <section class="finance-summary">
+
+            <div class="summary-card income">
+                <p>Total Income</p>
+                <h2>₹0</h2>
+            </div>
+
+            <div class="summary-card expense">
+                <p>Total Expense</p>
+                <h2>₹0</h2>
+            </div>
+
+            <div class="summary-card received">
+                <p>Total Received</p>
+                <h2>₹0</h2>
+            </div>
+
+            <div class="summary-card pending">
+                <p>Total Pending</p>
+                <h2>₹0</h2>
+            </div>
+
+        </section>
+
+        <section class="finance-content">
+
+            <div class="content-heading">
+                <h2 id="sectionTitle">Customer Finance</h2>
+                <p id="sectionSubtitle">
+                    Customer payment and billing overview
+                </p>
+            </div>
+
+            <div id="financeSection">
+                <!-- Customer / Supplier content will appear here -->
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+
