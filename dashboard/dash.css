@@ -1092,7 +1092,17 @@ footer {
     }
 
 
-    /* FIXED BOTTOM NAV */
+  
+/* =========================================
+   FINAL MOBILE BOTTOM NAVIGATION
+   5 ITEMS - SHIVALKAR DAIRY
+========================================= */
+
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 650px) {
 
     .mobile-bottom-nav {
         display: flex;
@@ -1100,41 +1110,60 @@ footer {
         left: 0;
         right: 0;
         bottom: 0;
+        width: 100%;
         height: 65px;
-        background: var(--navy);
-        align-items: center;
-        justify-content: space-around;
-        z-index: 200;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+        padding: 5px 3px;
         padding-bottom: env(safe-area-inset-bottom);
+        background: rgba(9, 38, 75, 0.98);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255,255,255,0.12);
+        justify-content: space-around;
+        align-items: center;
+        z-index: 200;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
     }
 
     .mobile-nav-item {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 4px;
         color: #b9cce1;
-        flex: 1;
-        height: 100%;
+        text-decoration: none;
+        border-radius: 10px;
         font-size: 20px;
-        transition: 0.2s;
+        transition: 0.2s ease;
+    }
+
+    .mobile-nav-item span {
+        font-size: 20px;
+        line-height: 1;
     }
 
     .mobile-nav-item small {
         font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
     .mobile-nav-item.active {
-        color: #ffffff;
+        color: #65e6a2;
+        background: rgba(32, 166, 106, 0.15);
         font-weight: 700;
     }
 
-    .mobile-nav-item.active span {
-        transform: translateY(-2px);
+    .mobile-nav-item:active {
+        transform: scale(0.92);
     }
 
+    .main-content {
+        padding-bottom: 85px;
+    }
+}
 }
 
 

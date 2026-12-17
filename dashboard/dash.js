@@ -101,8 +101,7 @@ const INDEX_URL = "/home/dashboard-login.html";
         });
     });
 
-    // ===== BROWSER BACK: GO TO HOME =====
-    history.pushState({ dashboardPage: true }, "", window.location.href);
+
 
     window.addEventListener("popstate", async function () {
         try {
