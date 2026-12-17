@@ -18,6 +18,7 @@ const financeTabs = [
     { id: "adjustments", name: "Adjustments", count: 2 }
 ];
 
+// DEMO CUSTOMERS
 const demoCustomers = [
     { name: "Rahul Patidar", id: "SHV-0001", amount: "₹1,800", status: "Paid" },
     { name: "Ramesh Yadav", id: "SHV-0002", amount: "₹2,400", status: "Pending" },
@@ -27,176 +28,222 @@ const demoCustomers = [
 
 let activeFinanceTab = "all";
 
+// =====================================
+// CUSTOMER FINANCE MAIN
+// =====================================
+
 function renderCustomerFinance() {
     sectionTitle.textContent = "Customer Finance";
-    sectionSubtitle.textContent =
-        "Manage customer payments, monthly bills and records";
+    sectionSubtitle.textContent = "Customer payment and billing overview";
 
     financeSection.innerHTML = `
         <div class="customer-finance">
 
-            <div class="finance-welcome">
-                <div>
-                    <span class="finance-eyebrow">FINANCE OVERVIEW</span>
-                    <h2>Customer Financial Management</h2>
-                    <p>Track monthly billing and customer payments.</p>
-                </div>
-                <div class="finance-month">
-                    <span>FINANCIAL MONTH</span>
-                    <strong>December 2026</strong>
-                </div>
-            </div>
+            <button class="finance-notice"
+                id="monthCompletionBtn"
+                type="button">
 
-            <div class="finance-stats">
-                <div class="finance-stat">
-                    <span>Total Customers</span>
-                    <h2>24</h2>
-                    <small>Registered customers</small>
-                </div>
-                <div class="finance-stat">
-                    <span>Total Collection</span>
-                    <h2>₹28,500</h2>
-                    <small>Demo collection</small>
-                </div>
-                <div class="finance-stat">
-                    <span>Pending Amount</span>
-                    <h2>₹8,400</h2>
-                    <small>Demo pending</small>
-                </div>
-                <div class="finance-stat">
-                    <span>Month Completed</span>
-                    <h2>05</h2>
-                    <small>Demo customers</small>
-                </div>
-            </div>
-
-            <div class="finance-notice">
                 <div class="notice-icon">♧</div>
+
                 <div>
                     <strong>Month Completion Updates</strong>
                     <p>5 customers have completed their monthly milk cycle.</p>
                 </div>
+
                 <span class="notice-count">05</span>
-            </div>
+            </button>
+
+            <div id="customerRecordsArea"></div>
+
+        </div>
+    `;
+}
+
+// =====================================
+// CUSTOMER RECORDS AND 8 TABS
+// =====================================
+
+function renderCustomerRecords() {
+    const area = document.getElementById("customerRecordsArea");
+
+    if (!area) return;
+
+    area.innerHTML = `
+        <div class="finance-records">
 
             <div class="finance-tabs-heading">
-                <div>
-                    <h3>Customer Records</h3>
-                    <p>Choose a category to view customer details.</p>
-                </div>
+                <h3>Customer Records</h3>
+                <p>Choose a category to view customer details.</p>
             </div>
 
             <div class="finance-tabs">
                 ${financeTabs.map(tab => `
                     <button
-                        class="finance-tab ${tab.id === activeFinanceTab ? "active" : ""}"
+                        class="finance-tab"
+                        type="button"
                         data-tab="${tab.id}">
+
                         <span>${tab.name}</span>
                         <small>${tab.count}</small>
+
                     </button>
                 `).join("")}
             </div>
 
-            <div class="finance-table-card">
-                <div class="finance-table-header">
-                    <div>
-                        <h3 id="financeTabTitle">All Customers</h3>
-                        <p>Customer payment overview</p>
-                    </div>
-                    <span class="demo-label">DEMO DATA</span>
-                </div>
-
-                <div class="finance-table-wrap">
-                    <table class="finance-table">
-                        <thead>
-                            <tr>
-                                <th>Customer ID</th>
-                                <th>Customer Name</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="financeTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
+            <div id="financeResultArea"></div>
 
         </div>
     `;
-
-    renderFinanceTab(activeFinanceTab);
 }
+
+// =====================================
+// CUSTOMER LIST
+// =====================================
 
 function renderFinanceTab(tabId) {
     activeFinanceTab = tabId;
 
     const tab = financeTabs.find(item => item.id === tabId);
-    const title = document.getElementById("financeTabTitle");
-    const tbody = document.getElementById("financeTableBody");
+    const area = document.getElementById("financeResultArea");
 
-    if (!tab || !tbody) return;
-
-    document.querySelectorAll(".finance-tab").forEach(button => {
-        button.classList.toggle("active", button.dataset.tab === tabId);
-    });
-
-    title.textContent = tab.name;
+    if (!tab || !area) return;
 
     let customers = [...demoCustomers];
 
     if (tabId === "completed") {
         customers = demoCustomers.slice(0, 2);
+
     } else if (tabId === "recent" || tabId === "paid") {
-        customers = demoCustomers.filter(customer => customer.status === "Paid");
+        customers = demoCustomers.filter(
+            customer => customer.status === "Paid"
+        );
+
     } else if (tabId === "pending") {
-        customers = demoCustomers.filter(customer => customer.status === "Pending");
+        customers = demoCustomers.filter(
+            customer => customer.status === "Pending"
+        );
+
     } else if (tabId === "unbilled") {
         customers = demoCustomers.slice(1, 2);
+
     } else if (tabId === "history" || tabId === "adjustments") {
         customers = demoCustomers.slice(0, 2);
     }
 
-    tbody.innerHTML = customers.map(customer => `
-        <tr>
-            <td>${customer.id}</td>
-            <td>${customer.name}</td>
-            <td>${customer.amount}</td>
-            <td>
-                <span class="payment-status ${customer.status.toLowerCase()}">
-                    ${customer.status}
-                </span>
-            </td>
-            <td>
-                <button class="finance-view-btn" type="button">View</button>
-            </td>
-        </tr>
-    `).join("");
+    area.innerHTML = `
+        <div class="finance-table-card">
 
-    if (!customers.length) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="5">No demo records available.</td>
-            </tr>
-        `;
-    }
+            <div class="finance-table-header">
+
+                <div>
+                    <h3>${tab.name}</h3>
+                    <p>Customer payment details</p>
+                </div>
+
+                <button
+                    class="finance-back-btn"
+                    id="backToFinanceTabs"
+                    type="button">
+                    ← Back
+                </button>
+
+            </div>
+
+            <span class="demo-label">DEMO DATA</span>
+
+            <div class="finance-table-wrap">
+                <table class="finance-table">
+
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Customer Name</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${customers.length ? customers.map(customer => `
+                            <tr>
+                                <td>${customer.id}</td>
+                                <td>${customer.name}</td>
+                                <td>${customer.amount}</td>
+                                <td>
+                                    <span class="payment-status ${customer.status.toLowerCase()}">
+                                        ${customer.status}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button
+                                        class="finance-view-btn"
+                                        type="button">
+                                        View
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join("") : `
+                            <tr>
+                                <td colspan="5">No demo records available.</td>
+                            </tr>
+                        `}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    `;
 }
 
-// TAB CLICK
-financeSection.addEventListener("click", event => {
-    const button = event.target.closest(".finance-tab");
-    if (button) renderFinanceTab(button.dataset.tab);
+// =====================================
+// CUSTOMER FINANCE CLICK HANDLING
+// =====================================
+
+financeSection?.addEventListener("click", event => {
+
+    // MONTH COMPLETION CLICK
+    if (event.target.closest("#monthCompletionBtn")) {
+        renderCustomerRecords();
+        return;
+    }
+
+    // CATEGORY TAB CLICK
+    const tabButton = event.target.closest(".finance-tab");
+
+    if (tabButton) {
+        renderFinanceTab(tabButton.dataset.tab);
+        return;
+    }
+
+    // BACK TO CUSTOMER RECORDS
+    if (event.target.closest("#backToFinanceTabs")) {
+        renderCustomerRecords();
+        return;
+    }
 });
 
+// =====================================
 // CUSTOMER BUTTON
+// =====================================
+
 customerBtn?.addEventListener("click", () => {
+
     customerBtn.classList.add("active");
     supplierBtn?.classList.remove("active");
+
+    activeFinanceTab = "all";
+
     renderCustomerFinance();
 });
 
+// =====================================
 // SUPPLIER BUTTON
+// =====================================
+
 supplierBtn?.addEventListener("click", () => {
+
     supplierBtn.classList.add("active");
     customerBtn?.classList.remove("active");
 
@@ -211,32 +258,48 @@ supplierBtn?.addEventListener("click", () => {
     `;
 });
 
+// =====================================
 // NAVBAR
+// =====================================
+
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 const profileBtn = document.getElementById("profileBtn");
 const profileDropdown = document.getElementById("profileDropdown");
 
+// MOBILE MENU
 function closeMobileMenu() {
+
     navLinks?.classList.remove("show");
-    if (menuToggle) menuToggle.textContent = "☰";
+    menuToggle?.classList.remove("open");
+
+    if (menuToggle) {
+        menuToggle.textContent = "☰";
+    }
+
     document.body.classList.remove("menu-blur");
 }
 
 menuToggle?.addEventListener("click", event => {
+
     event.stopPropagation();
 
     const isOpen = navLinks?.classList.toggle("show");
 
+    menuToggle.classList.toggle("open", !!isOpen);
     menuToggle.textContent = isOpen ? "✕" : "☰";
+
     document.body.classList.toggle("menu-blur", !!isOpen);
 });
 
+// NAV LINKS
 navLinks?.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", closeMobileMenu);
 });
 
+// OUTSIDE CLICK
 document.addEventListener("click", event => {
+
     if (
         navLinks &&
         menuToggle &&
@@ -256,18 +319,24 @@ document.addEventListener("click", event => {
     }
 });
 
+// PROFILE DROPDOWN
 profileBtn?.addEventListener("click", event => {
+
     event.stopPropagation();
+
     profileDropdown?.classList.toggle("show");
 });
 
+// THEME BUTTON
 document.getElementById("themeToggle")?.addEventListener("click", () => {
     document.body.classList.toggle("light-theme");
 });
 
+// =====================================
 // INITIAL VIEW
+// =====================================
+
 renderCustomerFinance();
+
 customerBtn?.classList.add("active");
 supplierBtn?.classList.remove("active");
-
-
