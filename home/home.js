@@ -56,23 +56,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // Dashboard links पर क्लिक करने से Popup खोलें
     if (popup && indexForm) {
 
-        document.querySelectorAll('a[href="/home/dashboard-login.html"]').forEach(link => {
+        const openPopupButton = document.getElementById("openDashboardPopup");
 
-            link.addEventListener("click", (event) => {
-                event.preventDefault();
+openPopupButton?.addEventListener("click", (event) => {
+    event.preventDefault();
 
-                closeMenu();
+    closeMenu();
 
-                popup.classList.add("show");
-                document.body.style.overflow = "hidden";
+    popup.classList.add("show");
+    document.body.style.overflow = "hidden";
 
-                if (message) message.textContent = "";
-                if (passwordInput) passwordInput.value = "";
+    if (message) message.textContent = "";
+    if (passwordInput) passwordInput.value = "";
 
-                setTimeout(() => passwordInput?.focus(), 200);
-            });
-
-        });
+    setTimeout(() => passwordInput?.focus(), 200);
+});
 
         // Popup बंद करें
         function closePopup() {

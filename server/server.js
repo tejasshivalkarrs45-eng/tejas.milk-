@@ -4,7 +4,45 @@ require("dotenv").config({
 });
 
 const cron = require("node-cron");
-const webpush = require("web-push");
+let webpush;
+
+async function initializeWebPush() {
+    const webPushModule = await import("web-push");
+
+    webpush = webPushModule.default || webPushModule;
+           console.log("WEBPUSH TYPE:", typeof webpush);
+console.log("SET VAPID TYPE:", typeof webpush.setVapidDetails);
+
+
+
+   const webPushReady = (async () => {
+    const webPushModule = await import("web-push");
+
+    webpush = webPushModule.default || webPushModule;
+
+   const webPushReady = (async () => {
+    const module = await import("web-push");
+    webpush = module.default || module;
+
+    webpush.setVapidDetails(
+        process.env.VAPID_SUBJECT,
+        vapidPublicKey,
+        process.env.VAPID_PRIVATE_KEY.trim()
+    );
+
+    console.log("WEB PUSH INITIALIZED SUCCESSFULLY");
+})();
+
+    console.log("WEB PUSH INITIALIZED SUCCESSFULLY");
+})();
+
+    console.log("WEB PUSH INITIALIZED SUCCESSFULLY");
+}
+
+const webPushReady = initializeWebPush();
+
+
+
 
 // =====================================
 // WEB PUSH CONFIGURATION
@@ -21,11 +59,6 @@ console.log(
 );
 console.log("PRIVATE KEY PRESENT:", !!process.env.VAPID_PRIVATE_KEY);
 
-webpush.setVapidDetails(
-    process.env.VAPID_SUBJECT,
-    vapidPublicKey,
-    process.env.VAPID_PRIVATE_KEY.trim()
-);
 
 
 const cors = require("cors");
@@ -93,7 +126,7 @@ function requireDashboard(req, res, next) {
 // Dashboard page protection
 app.use("/dashboard", (req, res, next) => {
     if (!isValidSession(req)) {
-        return res.redirect("/home/dashboard-login.html");
+      return res.redirect("/");
     }
 
     res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
@@ -106,7 +139,7 @@ app.get("/", (req, res) => {
 });
 
 // Dashboard index
-app.post("/api/dashboard-index", (req, res) => {
+app.post("/api/dashboard-login", (req, res) => {
     const enteredPassword = req.body.password;
     const correctPassword = process.env.DASHBOARD_PASSWORD;
 
@@ -125,6 +158,8 @@ app.post("/api/dashboard-index", (req, res) => {
     }
 
     const token = crypto.randomBytes(32).toString("hex");
+
+
 
     activeSessions.set(
         token,
@@ -3208,6 +3243,8 @@ const PORT = process.env.PORT || 5000;
 
 async function startServer() {
     try {
+        await webPushReady;
+console.log("WEB PUSH READY - SERVER STARTING");
         await mongoose.connect(process.env.MONGODB_URI, {
             dbName: "shivalkar_dairy"
         });

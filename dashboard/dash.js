@@ -14,7 +14,7 @@ const INDEX_URL = "/home/dashboard-login.html";
         try {
             const response = await fetch(`${API_URL}/api/dashboard-check`, {
                 method: "GET",
-                credentials: "include",
+                credentials: "same-origin",
                 cache: "no-store"
             });
 
@@ -91,7 +91,8 @@ const INDEX_URL = "/home/dashboard-login.html";
             try {
                 await fetch(`${API_URL}/api/dashboard-exit`, {
                     method: "POST",
-                    credentials: "same-origin"
+                   credentials: "include"
+                   
                 });
             } catch (error) {
                 console.error("Session Exit Error:", error);
@@ -107,7 +108,8 @@ const INDEX_URL = "/home/dashboard-login.html";
         try {
             await fetch(`${API_URL}/api/dashboard-exit`, {
                 method: "POST",
-                credentials: "same-origin"
+                credentials: "include"
+
             });
         } catch (error) {
             console.error("Session Exit Error:", error);
@@ -156,7 +158,7 @@ const INDEX_URL = "/home/dashboard-login.html";
             try {
                 const res = await fetch(`${API_URL}/api/supplier`, {
                     method: "POST",
-                    credentials: "same-origin",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json"
                     },

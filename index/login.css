@@ -446,3 +446,252 @@ h1 span {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+
+
+
+
+/* =========================================
+   PREMIUM GLASS DASHBOARD POPUP
+========================================= */
+
+.dashboard-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(10, 25, 19, 0.48);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.dashboard-popup.show {
+    display: flex;
+}
+
+.dashboard-popup-box {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 45px 35px 38px;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.25),
+        rgba(225, 239, 226, 0.10)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 25px;
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    box-shadow:
+        0 25px 65px rgba(0, 0, 0, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    animation: glassPopup 0.45s ease;
+}
+
+@keyframes glassPopup {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* CLOSE BUTTON */
+
+.popup-close {
+    position: absolute;
+    top: 15px;
+    right: 17px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.20);
+    color: #ffffff;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.popup-close:hover {
+    background: #23483B;
+    transform: rotate(90deg);
+}
+
+/* BRAND */
+
+.popup-brand {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.popup-logo {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 18px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.85);
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.30),
+        rgba(183,201,168,0.18)
+    );
+    box-shadow:
+        0 0 25px rgba(255,255,255,0.20),
+        inset 0 0 15px rgba(255,255,255,0.15);
+}
+
+.logo-letter {
+    color: #ffffff;
+    font-family: Georgia, serif;
+    font-size: 47px;
+    font-weight: bold;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.3);
+}
+
+.logo-drop {
+    position: absolute;
+    top: 5px;
+    right: 9px;
+    color: #D7E8C9;
+    font-size: 23px;
+}
+
+.popup-brand h2 {
+    margin: 0;
+    color: #ffffff;
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.3);
+}
+
+.popup-brand-line {
+    width: 65px;
+    height: 2px;
+    margin: 12px auto;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #D7E8C9,
+        transparent
+    );
+}
+
+.popup-brand h3 {
+    margin: 0;
+    color: #E1EED8;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.popup-index-title {
+    margin-top: 23px;
+    color: #ffffff;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.popup-index-title span {
+    color: #D7E8C9;
+    padding: 0 7px;
+}
+
+/* PASSWORD FORM */
+
+.dashboard-popup-box label {
+    display: block;
+    margin-bottom: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dashboard-popup-box input {
+    width: 100%;
+    padding: 15px 17px;
+    color: #ffffff;
+    font-size: 15px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 12px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.dashboard-popup-box input::placeholder {
+    color: rgba(255,255,255,0.70);
+}
+
+.dashboard-popup-box input:focus {
+    background: rgba(255,255,255,0.23);
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255,255,255,0.20);
+}
+
+/* LOGIN BUTTON */
+
+#dashboardIndexButton {
+    width: 100%;
+    margin-top: 23px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #D7E8C9, #A8C69B);
+    color: #17362C;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.35s;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+}
+
+#dashboardIndexButton:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #ffffff, #C7E1B8);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+}
+
+#dashboardIndexButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* MESSAGE */
+
+#dashboardIndexMessage {
+    margin-top: 16px;
+    color: #ffffff;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .dashboard-popup-box {
+        padding: 42px 23px 30px;
+        border-radius: 20px;
+    }
+
+    .popup-brand h2 {
+        font-size: 21px;
+    }
+}
